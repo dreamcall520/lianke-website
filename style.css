@@ -198,30 +198,43 @@ h1 span { color: var(--blue); }
 .carousel-toggle[aria-pressed="true"] .pause-icon { display: none; }
 .carousel-toggle[aria-pressed="true"] .play-icon { display: block; }
 .download {
+  --download-highlight: #ffffffbf;
+  --download-depth: #c6d3e5;
+  --download-shadow: #2c46731a;
+  --download-shadow-hover: #2c467324;
+  --download-inset: #6f87a519;
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 15px;
-  min-width: 260px;
+  gap: 12px;
+  width: 220px;
+  max-width: 100%;
+  min-height: 54px;
   margin-top: 32px;
-  padding: 19px 34px;
+  padding: 12px 24px;
   border: 1px solid var(--button-edge);
   border-radius: 50px;
-  background: var(--button-surface);
+  background: linear-gradient(180deg, var(--download-highlight), transparent 58%) var(--button-surface);
   color: var(--ink);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
-  box-shadow: 0 9px 30px #2c355111, inset 0 1px 0 var(--button-glow);
+  box-shadow: 0 2px 0 var(--download-depth), 0 7px 18px var(--download-shadow), inset 0 1px 0 var(--button-glow), inset 0 -1px 0 var(--download-inset);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
-  transition: transform .24s cubic-bezier(.22, 1, .36, 1), background .2s;
+  transition: transform .2s cubic-bezier(.22, 1, .36, 1), background-color .2s, box-shadow .2s;
 }
-.download:hover { background: var(--button-hover); }
+.download:hover { background-color: var(--button-hover); }
 @media (hover: hover) and (pointer: fine) {
-  .download:hover { transform: translateY(-2px); }
+  .download:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 0 var(--download-depth), 0 9px 22px var(--download-shadow-hover), inset 0 1px 0 var(--button-glow), inset 0 -1px 0 var(--download-inset);
+  }
+}
+.download:active {
+  box-shadow: 0 1px 0 var(--download-depth), 0 3px 9px var(--download-shadow), inset 0 1px 2px var(--download-inset);
 }
 .download .apple-logo { display: block; flex: none; }
 
@@ -254,7 +267,7 @@ h1 span { color: var(--blue); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .download::before { animation: downloadGlint 6s linear infinite; }
-  .download:active { transform: scale(.98); transition-duration: 120ms; }
+  .download:active { transform: translateY(1px) scale(.99); transition-duration: 120ms; }
 }
 @keyframes downloadGlint { to { --download-glint: 1turn; } }
 
@@ -379,7 +392,7 @@ h2 {
   }
   h1 { font-size: clamp(40px, 10.5vw, 62px); line-height: 1.15; }
   .lead { margin-top: 18px; font-size: 17px; }
-  .download { margin-top: 24px; min-width: 230px; padding: 17px 28px; font-size: 16px; }
+  .download { margin-top: 24px; width: 210px; min-height: 50px; padding: 11px 22px; font-size: 16px; }
   .hero > .carousel-toggle { right: 16px; bottom: 16px; }
   .hero-media {
     position: relative;
@@ -434,6 +447,13 @@ h2 {
     --tab-selected: #2b405c;
   }
   .hero-media img { filter: brightness(.8) saturate(.9); }
+  .download {
+    --download-highlight: #ffffff0f;
+    --download-depth: #07111f;
+    --download-shadow: #00000038;
+    --download-shadow-hover: #0000004d;
+    --download-inset: #0000002e;
+  }
   .phone { box-shadow: 0 2px 1px #fff7 inset, 0 -1px 1px #f7f9ff66 inset, 0 24px 48px -18px #0009; }
 }
 @media (prefers-reduced-motion: reduce) {
