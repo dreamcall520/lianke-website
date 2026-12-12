@@ -9,8 +9,8 @@
   <meta property="og:description" content="课程安排，一目了然。">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg?v=20261212-rounded" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="style.css?v=20261212-motion">
-  <script src="home.js?v=20261212-motion" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261212-carousel">
+  <script src="home.js?v=20261212-carousel" defer></script>
   <title>练刻 · 训练日历</title>
 </head>
 <body>
@@ -32,23 +32,20 @@
         <div class="hero-media">
           <div id="scene-fitness" class="scene-panel" role="tabpanel" aria-labelledby="scene-tab-fitness">
             <picture>
-              <source srcset="assets/scene-fitness-960.webp 960w, assets/scene-fitness.webp 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
-              <img src="assets/scene-fitness.webp" width="1672" height="941" alt="一位男性在明亮的健身空间查看手机" fetchpriority="high">
+              <source srcset="assets/scene-fitness-960.webp?v=20261212-quality 960w, assets/scene-fitness.webp?v=20261212-quality 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
+              <img src="assets/scene-fitness.webp?v=20261212-quality" width="1672" height="941" alt="一位男性在明亮的健身空间查看手机" fetchpriority="high">
             </picture>
-            <figure class="course-peek">
-              <img src="assets/today.jpg?v=20261212" width="736" height="1600" alt="练刻的下一节课卡片，可查看课程时间、学员和剩余课时">
-            </figure>
           </div>
           <div id="scene-music" class="scene-panel" role="tabpanel" aria-labelledby="scene-tab-music" hidden>
             <picture>
-              <source srcset="assets/scene-music-960.webp 960w, assets/scene-music.webp 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
-              <img src="assets/scene-music.webp" width="1672" height="941" alt="一位女性在明亮的钢琴教室准备上课，合上的手机放在钢琴上" loading="lazy" decoding="async">
+              <source srcset="assets/scene-music-960.webp?v=20261212-quality 960w, assets/scene-music.webp?v=20261212-quality 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
+              <img src="assets/scene-music.webp?v=20261212-quality" width="1672" height="941" alt="一位女性在明亮的钢琴教室准备上课，合上的手机放在钢琴上" loading="lazy" decoding="async">
             </picture>
           </div>
           <div id="scene-everyday" class="scene-panel" role="tabpanel" aria-labelledby="scene-tab-everyday" hidden>
             <picture>
-              <source srcset="assets/scene-everyday-960.webp?v=20261212-confirmation 960w, assets/scene-everyday.webp?v=20261212-confirmation 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
-              <img src="assets/scene-everyday.webp?v=20261212-confirmation" width="1672" height="941" alt="健身房里的教练拿着合上的手机，与身旁学员一起确认课程时间" loading="lazy" decoding="async">
+              <source srcset="assets/scene-everyday-960.webp?v=20261212-quality 960w, assets/scene-everyday.webp?v=20261212-quality 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
+              <img src="assets/scene-everyday.webp?v=20261212-quality" width="1672" height="941" alt="健身房里的教练拿着合上的手机，与身旁学员一起确认课程时间" loading="lazy" decoding="async">
             </picture>
           </div>
         </div>
@@ -61,10 +58,15 @@
             </svg>
             <span>美区 App Store 下载</span>
           </a>
-          <div class="scene-tabs" role="tablist" aria-label="切换使用场景" data-tabs="scene" hidden>
-            <button id="scene-tab-fitness" type="button" role="tab" aria-controls="scene-fitness" aria-selected="true" tabindex="0" data-scene="fitness">健身</button>
-            <button id="scene-tab-music" type="button" role="tab" aria-controls="scene-music" aria-selected="false" tabindex="-1" data-scene="music">音乐</button>
-            <button id="scene-tab-everyday" type="button" role="tab" aria-controls="scene-everyday" aria-selected="false" tabindex="-1" data-scene="everyday">日常</button>
+          <div class="controls scene-controls">
+            <div class="scene-tabs" role="tablist" aria-label="切换使用场景" data-tabs="scene" hidden>
+              <button id="scene-tab-fitness" type="button" role="tab" aria-controls="scene-fitness" aria-selected="true" tabindex="0" data-scene="fitness">健身</button>
+              <button id="scene-tab-music" type="button" role="tab" aria-controls="scene-music" aria-selected="false" tabindex="-1" data-scene="music">音乐</button>
+              <button id="scene-tab-everyday" type="button" role="tab" aria-controls="scene-everyday" aria-selected="false" tabindex="-1" data-scene="everyday">日常</button>
+            </div>
+            <button class="carousel-toggle" data-carousel-toggle="scene" type="button" aria-label="暂停场景轮播" aria-pressed="false" hidden>
+              <span class="pause-icon" aria-hidden="true"></span><span class="play-icon" aria-hidden="true"></span>
+            </button>
           </div>
         </div>
       </section>
@@ -72,10 +74,15 @@
       <section class="showcase wrap" id="features" aria-labelledby="features-title">
         <div class="feature-copy">
           <h2 id="features-title">安排有序，<br>心里有数。</h2>
-          <div class="preview-tabs" role="tablist" aria-label="切换 App 页面预览" data-tabs="product" hidden>
-            <button id="tab-today" type="button" role="tab" aria-controls="panel-today" aria-selected="true" tabindex="0">今日</button>
-            <button id="tab-calendar" type="button" role="tab" aria-controls="panel-calendar" aria-selected="false" tabindex="-1">日历</button>
-            <button id="tab-members" type="button" role="tab" aria-controls="panel-members" aria-selected="false" tabindex="-1">学员</button>
+          <div class="controls preview-controls">
+            <div class="preview-tabs" role="tablist" aria-label="切换 App 页面预览" data-tabs="product" hidden>
+              <button id="tab-today" type="button" role="tab" aria-controls="panel-today" aria-selected="true" tabindex="0">今日</button>
+              <button id="tab-calendar" type="button" role="tab" aria-controls="panel-calendar" aria-selected="false" tabindex="-1">日历</button>
+              <button id="tab-members" type="button" role="tab" aria-controls="panel-members" aria-selected="false" tabindex="-1">学员</button>
+            </div>
+            <button class="carousel-toggle" data-carousel-toggle="product" type="button" aria-label="暂停功能图轮播" aria-pressed="false" hidden>
+              <span class="pause-icon" aria-hidden="true"></span><span class="play-icon" aria-hidden="true"></span>
+            </button>
           </div>
         </div>
         <div class="product-stage">
