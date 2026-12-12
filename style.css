@@ -172,6 +172,22 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 .hero[data-collapsed] .hero-media {
   clip-path: inset(var(--hero-fold-y) var(--hero-fold-x) round 18px);
 }
+html[data-side-controls] { overflow-x: hidden; }
+html[data-side-controls]:not([data-page-zoomed]),
+html[data-side-controls]:not([data-page-zoomed]) body { touch-action: pan-y pinch-zoom; }
+html[data-side-controls] .site-shell,
+html[data-side-controls] .hero { overflow: visible; }
+html[data-side-controls] .header { right: auto; width: var(--layout-viewport-width); }
+html[data-side-controls] .calendar-preview {
+  left: 16px;
+  right: auto;
+  margin-inline: 0;
+  max-width: calc(var(--layout-viewport-width) - 32px);
+}
+html[data-side-controls] .hero-media { right: calc(0px - var(--side-controls-width)); }
+html[data-side-controls] .hero[data-collapsed] .hero-media {
+  clip-path: inset(var(--hero-fold-y) calc(var(--hero-fold-x) + var(--side-controls-width)) var(--hero-fold-y) var(--hero-fold-x) round 18px);
+}
 .hero[data-collapsed] .hero-copy { opacity: 0; transform: translateY(-16px); }
 .hero-media picture > img {
   display: block;

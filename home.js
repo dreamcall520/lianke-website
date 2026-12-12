@@ -1,6 +1,27 @@
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const motionEase = 'cubic-bezier(.22, 1, .36, 1)';
 
+// On Duo's cover screen, Safari paints overflowing backgrounds under its side controls.
+// Keep all interactive content inside the layout viewport; extend only the photograph.
+(() => {
+  if (!/iPhone/.test(navigator.userAgent) || navigator.maxTouchPoints < 2) return;
+  const root = document.documentElement;
+  function measureSideControls() {
+    const width = root.clientWidth;
+    const gap = Math.round(screen.width - width);
+    const enabled = matchMedia('(orientation: portrait)').matches
+      && screen.width < 600 && width >= 320 && width <= 430 && gap >= 40 && gap <= 128;
+    root.toggleAttribute('data-side-controls', enabled);
+    root.style.setProperty('--side-controls-width', `${enabled ? gap : 0}px`);
+    root.style.setProperty('--layout-viewport-width', `${width}px`);
+    root.toggleAttribute('data-page-zoomed', enabled && (visualViewport?.scale || 1) > 1.01);
+  }
+  measureSideControls();
+  window.addEventListener('resize', measureSideControls, { passive: true });
+  window.addEventListener('pageshow', measureSideControls);
+  window.visualViewport?.addEventListener('resize', measureSideControls, { passive: true });
+})();
+
 // Keep normal page scrolling; fold only the visual frame after leaving the hero.
 const hero = document.querySelector('.hero');
 const heroCopy = hero?.querySelector('.hero-copy');
