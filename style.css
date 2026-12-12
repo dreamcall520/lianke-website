@@ -79,7 +79,6 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   background: var(--header-surface);
   -webkit-backdrop-filter: blur(14px) saturate(115%);
   backdrop-filter: blur(14px) saturate(115%);
-  box-shadow: 0 1px 0 var(--line);
   opacity: 0;
   transition: opacity .25s ease;
   pointer-events: none;
