@@ -9,8 +9,8 @@
   <meta property="og:description" content="课程安排，一目了然。">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg?v=20261212-rounded" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="style.css?v=20261212-confirmation">
-  <script src="home.js?v=20261212-life" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261212-motion">
+  <script src="home.js?v=20261212-motion" defer></script>
   <title>练刻 · 训练日历</title>
 </head>
 <body>
@@ -35,6 +35,9 @@
               <source srcset="assets/scene-fitness-960.webp 960w, assets/scene-fitness.webp 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
               <img src="assets/scene-fitness.webp" width="1672" height="941" alt="一位男性在明亮的健身空间查看手机" fetchpriority="high">
             </picture>
+            <figure class="course-peek">
+              <img src="assets/today.jpg?v=20261212" width="736" height="1600" alt="练刻的下一节课卡片，可查看课程时间、学员和剩余课时">
+            </figure>
           </div>
           <div id="scene-music" class="scene-panel" role="tabpanel" aria-labelledby="scene-tab-music" hidden>
             <picture>
@@ -64,9 +67,6 @@
             <button id="scene-tab-everyday" type="button" role="tab" aria-controls="scene-everyday" aria-selected="false" tabindex="-1" data-scene="everyday">日常</button>
           </div>
         </div>
-        <figure class="course-peek">
-          <img src="assets/today.jpg?v=20261212" width="736" height="1600" alt="练刻的下一节课卡片，可查看课程时间、学员和剩余课时">
-        </figure>
       </section>
 
       <section class="showcase wrap" id="features" aria-labelledby="features-title">
