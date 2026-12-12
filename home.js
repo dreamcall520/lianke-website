@@ -12,16 +12,16 @@ async function preparePanel(panel) {
   }
 }
 
-for (const tabList of document.querySelectorAll('[data-tabs]')) {
-  const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
-  const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
-  const isScene = tabList.dataset.tabs === 'scene';
-  const region = tabList.closest(isScene ? '.hero' : '.showcase');
-  const toggle = region.querySelector(`[data-carousel-toggle="${tabList.dataset.tabs}"]`);
+for (const region of document.querySelectorAll('[data-carousel]')) {
+  const isScene = region.dataset.carousel === 'scene';
+  const tabList = region.querySelector('[data-tabs]');
+  const tabs = tabList ? Array.from(tabList.querySelectorAll('[role="tab"]')) : [];
+  const panels = Array.from(region.querySelectorAll(isScene ? '.scene-panel' : '.screen-panel'));
+  const presentation = tabList || region.querySelector('.hero-media');
+  const toggle = region.querySelector(`[data-carousel-toggle="${region.dataset.carousel}"]`);
   const interval = isScene ? 6000 : 5000;
   const readyPanels = new Set();
-  let activeTab = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true') || tabs[0];
-  let activePanel = panels[tabs.indexOf(activeTab)];
+  let activePanel = panels.find((panel) => !panel.hidden) || panels[0];
   let layers = [activePanel];
   let animations = [];
   let latestSelection = 0;
@@ -36,17 +36,21 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
     && document.activeElement.matches(':focus-visible');
 
   function updateIndicator() {
+    if (!tabList) return;
+    const activeTab = tabs[panels.indexOf(activePanel)];
     tabList.style.setProperty('--indicator-x', `${activeTab.offsetLeft}px`);
     tabList.style.setProperty('--indicator-width', `${activeTab.offsetWidth}px`);
   }
 
   function updateAccessibility() {
-    tabs.forEach((tab, index) => {
-      const selected = tab === activeTab;
-      tab.setAttribute('aria-selected', String(selected));
-      tab.tabIndex = selected ? 0 : -1;
-      panels[index].setAttribute('aria-hidden', String(!selected));
-      panels[index].inert = !selected;
+    panels.forEach((panel, index) => {
+      const selected = panel === activePanel;
+      if (tabs[index]) {
+        tabs[index].setAttribute('aria-selected', String(selected));
+        tabs[index].tabIndex = selected ? 0 : -1;
+      }
+      panel.setAttribute('aria-hidden', String(!selected));
+      panel.inert = !selected;
     });
   }
 
@@ -67,7 +71,7 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
     if (pendingSelection?.source !== 'auto') return;
     latestSelection++;
     pendingSelection = null;
-    tabList.removeAttribute('aria-busy');
+    presentation.removeAttribute('aria-busy');
   }
 
   function environmentAllowsRotation() {
@@ -75,8 +79,20 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
       && !keyboardFocusWithin;
   }
 
+  function updateSceneMotion() {
+    if (!isScene) return;
+    const playing = !reducedMotion.matches && environmentAllowsRotation()
+      && readyPanels.has(activePanel);
+    presentation.dataset.motion = playing ? 'running' : 'paused';
+    panels.forEach((panel) => {
+      if (reducedMotion.matches || panel.hidden) delete panel.dataset.zoom;
+      else if (readyPanels.has(panel)) panel.dataset.zoom = '';
+    });
+  }
+
   function scheduleRotation() {
     clearRotationTimer();
+    updateSceneMotion();
     if (!environmentAllowsRotation()) {
       cancelPendingAutomaticSelection();
       return;
@@ -85,8 +101,8 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
     rotationTimer = window.setTimeout(() => {
       rotationTimer = null;
       if (!environmentAllowsRotation() || transitioning || pendingSelection) return;
-      const nextTab = tabs[(tabs.indexOf(activeTab) + 1) % tabs.length];
-      selectTab(nextTab, 'auto');
+      const nextPanel = panels[(panels.indexOf(activePanel) + 1) % panels.length];
+      selectPanel(nextPanel, 'auto');
     }, interval);
   }
 
@@ -95,6 +111,7 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
     animations = [];
     panels.forEach((panel) => {
       panel.hidden = panel !== activePanel;
+      if (panel.hidden) delete panel.dataset.zoom;
       panel.style.removeProperty('opacity');
       panel.style.removeProperty('z-index');
     });
@@ -110,32 +127,31 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
     animations = [];
   }
 
-  async function selectTab(selectedTab, source = 'manual') {
+  async function selectPanel(selectedPanel, source = 'manual') {
     if (source === 'auto' && !environmentAllowsRotation()) return;
     clearRotationTimer();
     const selection = ++latestSelection;
     pendingSelection = null;
-    if (selectedTab === activeTab) {
-      tabList.removeAttribute('aria-busy');
+    if (selectedPanel === activePanel) {
+      presentation.removeAttribute('aria-busy');
       scheduleRotation();
       return;
     }
-    const selectedPanel = panels[tabs.indexOf(selectedTab)];
     pendingSelection = { selection, source };
-    tabList.setAttribute('aria-busy', 'true');
+    presentation.setAttribute('aria-busy', 'true');
     try {
       await preparePanel(selectedPanel);
     } catch {
       if (selection === latestSelection) {
         pendingSelection = null;
-        tabList.removeAttribute('aria-busy');
+        presentation.removeAttribute('aria-busy');
         scheduleRotation();
       }
       return;
     }
     if (selection !== latestSelection) return;
     pendingSelection = null;
-    tabList.removeAttribute('aria-busy');
+    presentation.removeAttribute('aria-busy');
     readyPanels.add(selectedPanel);
     if (source === 'auto' && !environmentAllowsRotation()) {
       scheduleRotation();
@@ -144,7 +160,6 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
 
     freezeLayers();
     const version = ++transitionVersion;
-    activeTab = selectedTab;
     activePanel = selectedPanel;
     transitioning = true;
     if (!layers.includes(selectedPanel)) {
@@ -154,6 +169,7 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
     }
     updateAccessibility();
     updateIndicator();
+    updateSceneMotion();
 
     if (reducedMotion.matches || typeof selectedPanel.animate !== 'function') {
       settleLayers();
@@ -170,8 +186,8 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
       const to = panel === selectedPanel ? 1 : 0;
       if (Math.abs(from - to) < .001) return;
       animations.push(panel.animate([{ opacity: from }, { opacity: to }], {
-        duration: isScene ? 440 : 300,
-        easing: motionEase,
+        duration: isScene ? 1000 : 300,
+        easing: isScene ? 'ease-in-out' : motionEase,
         fill: 'both',
       }));
     });
@@ -182,12 +198,15 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
     }
   }
 
-  tabList.hidden = false;
   updateAccessibility();
-  updateIndicator();
   updateToggle();
-  requestAnimationFrame(() => { tabList.dataset.motionReady = 'true'; });
-  new ResizeObserver(updateIndicator).observe(tabList);
+  updateSceneMotion();
+  if (tabList) {
+    tabList.hidden = false;
+    updateIndicator();
+    requestAnimationFrame(() => { tabList.dataset.motionReady = 'true'; });
+    new ResizeObserver(updateIndicator).observe(tabList);
+  }
 
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) {
@@ -286,7 +305,7 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
         focusFromPointer = true;
         keyboardFocusWithin = false;
       }
-      selectTab(tab);
+      selectPanel(panels[index]);
     });
     tab.addEventListener('keydown', (event) => {
       const targetIndices = {
@@ -299,7 +318,7 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
       if (targetIndex === undefined) return;
       event.preventDefault();
       const nextTab = tabs[targetIndex];
-      selectTab(nextTab);
+      selectPanel(panels[targetIndex]);
       nextTab.focus({ preventScroll: true });
     });
   });

@@ -50,6 +50,10 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 }
 .skip:focus { transform: translateY(0); }
 
+.header.wrap {
+  width: auto;
+  margin-inline: clamp(24px, 4vw, 64px);
+}
 .header {
   display: flex;
   align-items: center;
@@ -108,7 +112,18 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   object-position: 64% 8%;
 }
 .scene-panel { position: absolute; inset: 0; }
-.scene-panel picture { display: block; width: 100%; height: 100%; }
+.scene-panel picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 70% 50%;
+}
+.scene-panel[data-zoom] picture { animation: scenePush 8s linear both; }
+.hero-media[data-motion="paused"] .scene-panel picture { animation-play-state: paused; }
+@keyframes scenePush {
+  from { transform: scale(1); }
+  to { transform: scale(1.025); }
+}
 .scene-panel::after {
   content: "";
   position: absolute;
@@ -139,51 +154,12 @@ h1 span { color: var(--blue); }
   letter-spacing: .02em;
 }
 [data-tabs] { position: relative; isolation: isolate; }
-[data-tabs][data-motion-ready]::before,
-[data-tabs][data-motion-ready]::after {
+[data-tabs][data-motion-ready]::before {
   transition: transform .38s cubic-bezier(.22, 1, .36, 1), width .38s cubic-bezier(.22, 1, .36, 1);
 }
 .controls { display: flex; align-items: center; width: fit-content; gap: 10px; }
 .hero-actions { display: grid; justify-items: center; width: max-content; max-width: 100%; }
-.scene-controls { position: relative; width: 100%; justify-content: center; margin-top: 28px; }
-.scene-controls .carousel-toggle { position: absolute; left: calc(50% + 124px); }
 .preview-controls { margin-top: 36px; }
-.scene-tabs {
-  display: flex;
-  width: fit-content;
-  gap: 2px;
-  padding: 4px;
-  border-radius: 28px;
-  background: var(--tab-surface);
-}
-.scene-tabs::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 0;
-  top: 4px;
-  bottom: 4px;
-  width: var(--indicator-width, 72px);
-  border-radius: 24px;
-  background: var(--tab-selected);
-  box-shadow: 0 2px 8px #31599512;
-  transform: translateX(var(--indicator-x, 4px));
-  pointer-events: none;
-}
-.scene-tabs button {
-  min-width: 72px;
-  min-height: 44px;
-  padding: 9px 18px;
-  border: 0;
-  border-radius: 24px;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-  font-size: 16px;
-  transition: color .2s;
-}
-.scene-tabs button[aria-selected="true"] { color: var(--blue); }
-.scene-tabs button:hover { color: var(--blue); }
 .carousel-toggle {
   display: grid;
   place-items: center;
@@ -199,6 +175,16 @@ h1 span { color: var(--blue); }
   transition: color .2s, background .2s;
 }
 .carousel-toggle:hover { color: var(--blue); background: var(--tab-selected); }
+.hero > .carousel-toggle {
+  position: absolute;
+  z-index: 2;
+  right: 24px;
+  bottom: 24px;
+  color: var(--ink);
+  background: var(--button-surface);
+  border: 1px solid var(--button-edge);
+}
+.hero > .carousel-toggle:hover { color: var(--blue); background: var(--button-hover); }
 .pause-icon { width: 12px; height: 14px; border-inline: 4px solid currentColor; border-radius: 1px; }
 .play-icon {
   display: none;
@@ -374,6 +360,7 @@ h2 {
 }
 @media (max-width: 767px) {
   .wrap { width: calc(100% - 48px); }
+  .header.wrap { margin-inline: 24px; }
   .header { min-height: 72px; gap: 16px; }
   .brand { font-size: 21px; }
   .brand img { width: 30px; height: 30px; }
@@ -393,10 +380,7 @@ h2 {
   h1 { font-size: clamp(40px, 10.5vw, 62px); line-height: 1.15; }
   .lead { margin-top: 18px; font-size: 17px; }
   .download { margin-top: 24px; min-width: 230px; padding: 17px 28px; font-size: 16px; }
-  .scene-controls { margin-top: 22px; gap: 4px; }
-  .scene-controls .carousel-toggle { left: calc(50% + 104px); }
-  .scene-tabs { gap: 0; }
-  .scene-tabs button { min-width: 64px; padding-inline: 16px; }
+  .hero > .carousel-toggle { right: 16px; bottom: 16px; }
   .hero-media {
     position: relative;
     z-index: 0;
@@ -454,7 +438,8 @@ h2 {
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  [data-tabs]::before, [data-tabs]::after, [data-tabs] button { transition: none !important; }
+  [data-tabs]::before, [data-tabs] button { transition: none !important; }
+  .scene-panel[data-zoom] picture { animation: none; transform: none; }
   .download, .header-links a, .carousel-toggle { transition: none; }
   .download:hover { transform: none; }
 }

@@ -9,8 +9,8 @@
   <meta property="og:description" content="课程安排，一目了然。">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg?v=20261212-rounded" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="style.css?v=20261212-carousel-fix">
-  <script src="home.js?v=20261212-carousel-fix" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261212-line-motion">
+  <script src="home.js?v=20261212-line-motion" defer></script>
   <title>练刻 · 训练日历</title>
 </head>
 <body>
@@ -28,21 +28,21 @@
     </header>
 
     <main id="main">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-media">
-          <div id="scene-fitness" class="scene-panel" role="tabpanel" aria-labelledby="scene-tab-fitness">
+      <section class="hero" aria-labelledby="hero-title" data-carousel="scene">
+        <div class="hero-media" role="group" aria-roledescription="轮播图" aria-label="练刻使用场景" aria-live="off">
+          <div id="scene-fitness" class="scene-panel" role="group" aria-roledescription="幻灯片" aria-label="健身场景，1 / 3">
             <picture>
-              <source srcset="assets/scene-fitness-960.webp?v=20261212-third-person 960w, assets/scene-fitness.webp?v=20261212-third-person 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
-              <img src="assets/scene-fitness.webp?v=20261212-third-person" width="1672" height="941" alt="从侧后方看健身房里的教练与学员一起查看手机上的课程日历" fetchpriority="high">
+              <source srcset="assets/scene-fitness-960.webp?v=20261212-real-scale 960w, assets/scene-fitness.webp?v=20261212-real-scale 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
+              <img src="assets/scene-fitness.webp?v=20261212-real-scale" width="1672" height="941" alt="从侧后方看健身房里的教练与学员一起查看手机上的课程日历" fetchpriority="high">
             </picture>
           </div>
-          <div id="scene-music" class="scene-panel" role="tabpanel" aria-labelledby="scene-tab-music" hidden>
+          <div id="scene-music" class="scene-panel" role="group" aria-roledescription="幻灯片" aria-label="音乐场景，2 / 3" hidden>
             <picture>
               <source srcset="assets/scene-music-960.webp?v=20261212-quality 960w, assets/scene-music.webp?v=20261212-quality 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
               <img src="assets/scene-music.webp?v=20261212-quality" width="1672" height="941" alt="一位女性在明亮的钢琴教室准备上课，合上的手机放在钢琴上" loading="lazy" decoding="async">
             </picture>
           </div>
-          <div id="scene-everyday" class="scene-panel" role="tabpanel" aria-labelledby="scene-tab-everyday" hidden>
+          <div id="scene-everyday" class="scene-panel" role="group" aria-roledescription="幻灯片" aria-label="日常场景，3 / 3" hidden>
             <picture>
               <source srcset="assets/scene-everyday-960.webp?v=20261212-natural 960w, assets/scene-everyday.webp?v=20261212-natural 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
               <img src="assets/scene-everyday.webp?v=20261212-natural" width="1672" height="941" alt="一位男性在训练间隙查看手机上的当天课程" loading="lazy" decoding="async">
@@ -59,21 +59,14 @@
               </svg>
               <span>美区 App Store 下载</span>
             </a>
-            <div class="controls scene-controls">
-              <div class="scene-tabs" role="tablist" aria-label="切换使用场景" data-tabs="scene" hidden>
-                <button id="scene-tab-fitness" type="button" role="tab" aria-controls="scene-fitness" aria-selected="true" tabindex="0" data-scene="fitness">健身</button>
-                <button id="scene-tab-music" type="button" role="tab" aria-controls="scene-music" aria-selected="false" tabindex="-1" data-scene="music">音乐</button>
-                <button id="scene-tab-everyday" type="button" role="tab" aria-controls="scene-everyday" aria-selected="false" tabindex="-1" data-scene="everyday">日常</button>
-              </div>
-              <button class="carousel-toggle" data-carousel-toggle="scene" type="button" aria-label="暂停场景轮播" aria-pressed="false" hidden>
-                <span class="pause-icon" aria-hidden="true"></span><span class="play-icon" aria-hidden="true"></span>
-              </button>
-            </div>
           </div>
         </div>
+        <button class="carousel-toggle" data-carousel-toggle="scene" type="button" aria-label="暂停场景轮播" aria-pressed="false" hidden>
+          <span class="pause-icon" aria-hidden="true"></span><span class="play-icon" aria-hidden="true"></span>
+        </button>
       </section>
 
-      <section class="showcase wrap" id="features" aria-labelledby="features-title">
+      <section class="showcase wrap" id="features" aria-labelledby="features-title" data-carousel="product">
         <div class="feature-copy">
           <h2 id="features-title">安排有序，<br>心里有数。</h2>
           <div class="controls preview-controls">
