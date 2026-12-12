@@ -56,9 +56,9 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   padding-inline: clamp(24px, 4vw, 64px);
 }
 .header {
-  --nav-surface: #ffffff14;
+  --nav-surface: #16223066;
   --nav-edge: #ffffff42;
-  --nav-hover: #ffffff29;
+  --nav-hover: #16223085;
   position: fixed;
   z-index: 4;
   inset: 0 0 auto;
