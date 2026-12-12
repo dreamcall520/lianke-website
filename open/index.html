@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-itunes-app" content="app-id=6843949368, app-argument=lianke://open">
+<meta name="color-scheme" content="light dark">
+<title>打开练刻</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#182332;font:17px -apple-system,BlinkMacSystemFont,sans-serif;min-height:100svh;display:grid;place-items:center;padding:28px}main{max-width:380px;text-align:center}img{border-radius:24px;width:88px;height:88px}h1{font-size:30px;margin:22px 0 10px}p{line-height:1.65;color:#657181}a{display:block;padding:15px 24px;border-radius:28px;text-decoration:none;margin-top:16px}.open{background:#007aff;color:white;font-weight:600}.store{color:#007aff;background:#e8f2ff}small{display:block;margin-top:24px;color:#657181;line-height:1.6}@media(prefers-color-scheme:dark){body{background:#101722;color:#f4f7fc}p,small{color:#b6c3d4}.store{background:#1c304d;color:#89beff}}
+</style>
+</head>
+<body><main>
+<img src="../assets/legal-icon.png" alt="练刻图标">
+<h1>打开练刻</h1><p>课程安排与学员管理</p>
+<a class="open" href="lianke://open" id="open">打开 App</a>
+<a class="store" href="https://apps.apple.com/app/id6843949368" id="store">前往 App Store</a>
+<small id="hint">已安装新版练刻可直接打开；尚未安装可前往 App Store 下载。<br>微信内无法打开时，请选择右上角“在浏览器打开”。</small>
+</main><script>
+// A standard custom-scheme handoff: never claim installation detection or a Universal Link.
+let handoffTimer;
+function openApp(){
+  clearTimeout(handoffTimer);
+  handoffTimer=setTimeout(()=>{if(!document.hidden)location.href='https://apps.apple.com/app/id6843949368'},1800);
+}
+document.getElementById('open').addEventListener('click',openApp);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(handoffTimer)});
+window.addEventListener('pagehide',()=>clearTimeout(handoffTimer));
+// QR scans land here; browsers may require one additional tap before opening an app.
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)){openApp();location.href='lianke://open'}
+</script></body></html>
