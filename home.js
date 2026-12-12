@@ -30,7 +30,7 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
   let pendingSelection = null;
   let rotationTimer = null;
   let inView = false;
-  let userPaused = reducedMotion.matches;
+  let userPaused = Boolean(toggle) && reducedMotion.matches;
   let focusFromPointer = false;
   let keyboardFocusWithin = region.contains(document.activeElement)
     && document.activeElement.matches(':focus-visible');
@@ -75,7 +75,9 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
   }
 
   function environmentAllowsRotation() {
-    return Boolean(toggle) && !userPaused && inView && !document.hidden
+    return panels.length > 1 && (Boolean(toggle) || !reducedMotion.matches)
+      && !userPaused && inView && !document.hidden
+      && !document.querySelector('.calendar-preview[open]')
       && !keyboardFocusWithin;
   }
 
@@ -210,7 +212,7 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
 
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) {
-      userPaused = true;
+      userPaused = Boolean(toggle);
       updateToggle();
       cancelPendingAutomaticSelection();
       transitionVersion++;
@@ -229,6 +231,7 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
   }, { threshold: [0, .2] });
   visibilityObserver.observe(region);
   document.addEventListener('visibilitychange', scheduleRotation);
+  document.addEventListener('calendarpreviewchange', scheduleRotation);
 
   // A pointer-created focus must not keep the carousel paused after a tap.
   // Listen outside the region too, so Tab can enter after earlier mouse use.
@@ -321,5 +324,67 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
       selectPanel(panels[targetIndex]);
       nextTab.focus({ preventScroll: true });
     });
+  });
+}
+
+// Keep the photographed screen tied to the exact App screenshot, not generated text.
+const photoMotion = document.querySelector('.scene-photo-motion');
+const screenMap = document.querySelector('.scene-screen-map');
+const screenButton = document.querySelector('.real-calendar-screen');
+const calendarPreview = document.querySelector('.calendar-preview');
+
+if (photoMotion && screenMap && screenButton && calendarPreview) {
+  const photo = photoMotion.querySelector('picture > img');
+  const screenshot = screenButton.querySelector('img');
+  let screenshotReady = false;
+  // Inner screen corners measured on the original 1672 x 941 photograph.
+  const corners = [[1046, 397], [1140, 398], [1155, 545], [1058, 547]];
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = corners;
+  const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
+  const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+  const denominator = dx1 * dy2 - dx2 * dy1;
+  const g = (dx3 * dy2 - dx2 * dy3) / denominator;
+  const h = (dx1 * dy3 - dx3 * dy1) / denominator;
+  const a = x1 - x0 + g * x1, b = x3 - x0 + h * x3;
+  const d = y1 - y0 + g * y1, e = y3 - y0 + h * y3;
+  screenButton.style.transform = `matrix3d(${[
+    a / 736, d / 736, 0, g / 736,
+    b / 1100, e / 1100, 0, h / 1100,
+    0, 0, 1, 0, x0, y0, 0, 1,
+  ].join(',')})`;
+
+  function fitScreen() {
+    const width = photoMotion.clientWidth, height = photoMotion.clientHeight;
+    if (!width || !height) return;
+    const scale = Math.max(width / 1672, height / 941);
+    const [x, y] = getComputedStyle(photo).objectPosition.split(' ').map(parseFloat);
+    screenMap.style.setProperty('--screen-scale', scale);
+    screenMap.style.setProperty('--screen-x', `${(width - 1672 * scale) * x / 100}px`);
+    screenMap.style.setProperty('--screen-y', `${(height - 941 * scale) * y / 100}px`);
+    screenMap.hidden = !screenshotReady;
+  }
+  new ResizeObserver(fitScreen).observe(photoMotion);
+  fitScreen();
+  screenshot.decode().then(() => {
+    screenshotReady = true;
+    fitScreen();
+  }).catch(() => {});
+
+  const notifyPreview = () => document.dispatchEvent(new Event('calendarpreviewchange'));
+  screenButton.addEventListener('click', () => {
+    calendarPreview.querySelector('img').loading = 'eager';
+    calendarPreview.showModal();
+    document.documentElement.classList.add('has-preview');
+    notifyPreview();
+  });
+  calendarPreview.querySelector('[data-close-preview]').addEventListener('click', () => calendarPreview.close());
+  calendarPreview.addEventListener('click', (event) => {
+    if (event.target !== calendarPreview) return;
+    const box = calendarPreview.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) calendarPreview.close();
+  });
+  calendarPreview.addEventListener('close', () => {
+    document.documentElement.classList.remove('has-preview');
+    notifyPreview();
   });
 }

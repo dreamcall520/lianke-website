@@ -4,11 +4,7 @@
   --ink: #1c2940;
   --muted: #53657c;
   --blue: #1670e8;
-  --hero: #eaf3fc;
-  --hero-scrim: linear-gradient(90deg, #eaf3fc 0%, #eaf3fcf2 27%, #eaf3fca6 43%, #eaf3fc00 64%);
-  --hero-top-scrim: linear-gradient(#eaf3fc 0%, #eaf3fc00 34%);
-  --confirmation-scrim: linear-gradient(90deg, #eaf3fcf0 0%, #eaf3fcd9 25%, #eaf3fc80 38%, #eaf3fc00 52%);
-  --confirmation-top-scrim: linear-gradient(#eaf3fc 0%, #eaf3fc00 18%);
+  --hero: #202722;
   --stage: #e9f2fc;
   --button-surface: #fcfcfded;
   --button-hover: #fcfcfd;
@@ -91,25 +87,26 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   isolation: isolate;
   display: grid;
   align-items: center;
-  width: min(calc(100% - 48px), 1480px);
-  height: clamp(520px, calc(100svh - 112px), 740px);
-  margin-inline: auto;
+  width: 100%;
+  min-height: 540px;
+  height: calc(100svh - 80px);
   overflow: hidden;
-  border-radius: 32px;
   background: var(--hero);
+  color: #fff;
 }
 .hero-media {
   position: absolute;
   z-index: -1;
   inset: 0;
   display: block;
+  overflow: hidden;
 }
-.hero-media img {
+.hero-media picture > img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 64% 8%;
+  object-position: 64% 12%;
 }
 .scene-panel { position: absolute; inset: 0; }
 .scene-panel picture {
@@ -119,7 +116,39 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   transform-origin: 70% 50%;
 }
 .scene-panel[data-zoom] picture { animation: scenePush 8s linear both; }
-.hero-media[data-motion="paused"] .scene-panel picture { animation-play-state: paused; }
+.scene-photo-motion { position: relative; width: 100%; height: 100%; transform-origin: 70% 50%; }
+.scene-panel .scene-photo-motion picture { height: 100%; animation: none; transform: none; }
+.scene-panel[data-zoom] .scene-photo-motion { animation: scenePush 8s linear both; }
+.hero-media[data-motion="paused"] .scene-panel picture,
+.hero-media[data-motion="paused"] .scene-photo-motion { animation-play-state: paused; }
+.scene-screen-map {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1672px;
+  height: 941px;
+  transform-origin: 0 0;
+  transform: translate(var(--screen-x), var(--screen-y)) scale(var(--screen-scale));
+  pointer-events: none;
+}
+.real-calendar-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 736px;
+  height: 1100px;
+  padding: 0;
+  border: 0;
+  border-radius: 48px;
+  overflow: hidden;
+  background: #f5f7fa;
+  transform-origin: 0 0;
+  clip-path: polygon(0 0, 100% 0, 100% 61%, 94% 64%, 92% 68%, 100% 73%, 100% 100%, 0 100%);
+  pointer-events: auto;
+  cursor: zoom-in;
+}
+.real-calendar-screen img { display: block; width: 100%; height: auto; }
+.real-calendar-screen:focus-visible { outline: 12px solid #1670e8; outline-offset: -14px; }
 @keyframes scenePush {
   from { transform: scale(1); }
   to { transform: scale(1.025); }
@@ -128,28 +157,49 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--hero-scrim);
+  background: linear-gradient(90deg, #101912a6 0%, #10191275 32%, #10191226 63%, #1019120a 100%);
+  pointer-events: none;
 }
-#scene-fitness::after {
-  background: var(--confirmation-scrim);
+html.has-preview { overflow: hidden; }
+.calendar-preview {
+  width: 400px;
+  max-width: calc(100vw - 32px);
+  max-height: 92svh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--ink);
+  background: var(--page);
+  overflow: auto;
+  overscroll-behavior: contain;
 }
+.calendar-preview::backdrop { background: #101923b3; }
+.calendar-preview-header { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 8px 14px 8px 20px; background: var(--page); }
+.calendar-preview-header strong { font-size: 16px; font-weight: 600; }
+.calendar-preview-header button { min-height: 44px; padding: 8px 12px; border: 0; border-radius: 22px; color: var(--blue); background: var(--tab-surface); cursor: pointer; }
+.calendar-preview > img { display: block; width: 100%; height: auto; margin: auto; }
 .hero-copy {
   position: relative;
   z-index: 1;
   width: fit-content;
-  padding: 48px clamp(40px, 6.4vw, 100px);
+  max-width: 100%;
+  padding: 48px clamp(40px, 7.4vw, 160px);
+  pointer-events: none;
 }
+.hero-copy a { pointer-events: auto; }
 h1 {
-  font-size: clamp(56px, 5.2vw, 82px);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -.055em;
+  font-size: clamp(72px, 7.2vw, 116px);
+  font-weight: 650;
+  line-height: 1.13;
+  letter-spacing: -.045em;
+  text-shadow: 0 2px 18px #1019121a;
 }
-h1 span { color: var(--blue); }
+h1 span { color: inherit; white-space: nowrap; }
 .lead {
-  margin-top: 26px;
-  color: var(--muted);
-  font-size: 20px;
+  margin-top: 24px;
+  color: #fff;
+  font-size: clamp(21px, 2vw, 28px);
   line-height: 1.7;
   letter-spacing: .02em;
 }
@@ -159,6 +209,7 @@ h1 span { color: var(--blue); }
 }
 .controls { display: flex; align-items: center; width: fit-content; gap: 10px; }
 .hero-actions { display: grid; justify-items: center; width: max-content; max-width: 100%; }
+.hero-actions .download { margin-top: 48px; }
 .preview-controls { margin-top: 36px; }
 .carousel-toggle {
   display: grid;
@@ -178,13 +229,14 @@ h1 span { color: var(--blue); }
 .hero > .carousel-toggle {
   position: absolute;
   z-index: 2;
-  right: 24px;
-  bottom: 24px;
-  color: var(--ink);
-  background: var(--button-surface);
-  border: 1px solid var(--button-edge);
+  right: clamp(24px, 4vw, 64px);
+  bottom: 28px;
+  color: #fff;
+  background: #17221c52;
+  border: 1px solid #ffffff70;
 }
-.hero > .carousel-toggle:hover { color: var(--blue); background: var(--button-hover); }
+.hero > .carousel-toggle:hover { color: #fff; background: #17221c99; }
+.hero a:focus-visible, .hero button:focus-visible { outline-color: #fff; }
 .pause-icon { width: 12px; height: 14px; border-inline: 4px solid currentColor; border-radius: 1px; }
 .play-icon {
   display: none;
@@ -363,13 +415,23 @@ h2 {
 
 @media (max-width: 1023px) {
   .wrap { width: calc(100% - 64px); }
-  .hero { width: calc(100% - 32px); }
-  .hero-copy { padding-inline: 40px; }
-  h1 { font-size: 56px; }
-  .lead { font-size: 18px; }
+  .hero-copy { padding-inline: 6vw; }
+  h1 { font-size: clamp(64px, 7.8vw, 80px); }
+  .lead { font-size: 22px; }
   .showcase { gap: 32px; padding-block: 96px; }
   .feature-copy { padding-left: 0; }
   .phone { width: 292px; max-width: 95%; }
+}
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+  .hero { align-items: end; }
+  .hero-copy { padding-bottom: 64px; }
+  .scene-panel picture, .scene-photo-motion { height: 82%; transform-origin: 72% 30%; }
+  .hero-media picture > img { object-position: 76% 10%; }
+  #scene-music img { object-position: 96% 10%; }
+  #scene-everyday img { object-position: 82% 10%; }
+  .scene-panel::after {
+    background: linear-gradient(180deg, #2027220a 20%, #2027220f 35%, #202722a6 59%, #202722f5 78%, var(--hero) 86%);
+  }
 }
 @media (max-width: 767px) {
   .wrap { width: calc(100% - 48px); }
@@ -380,33 +442,30 @@ h2 {
   .header-links { gap: 8px; }
   .header-links a { padding: 9px 12px; font-size: 14px; }
   .hero {
-    display: flex;
-    flex-direction: column;
-    height: auto;
-    width: calc(100% - 24px);
-    border-radius: 24px;
+    align-items: end;
+    min-height: 480px;
+    height: calc(100svh - 72px);
   }
   .hero-copy {
-    width: 100%;
-    padding: 32px 28px 14px;
+    padding: 28px 28px 38px;
   }
-  h1 { font-size: clamp(40px, 10.5vw, 62px); line-height: 1.15; }
-  .lead { margin-top: 18px; font-size: 17px; }
+  h1 { font-size: clamp(44px, 12vw, 72px); line-height: 1.13; }
+  .lead { margin-top: 16px; font-size: 18px; }
   .download { margin-top: 24px; width: 210px; min-height: 50px; padding: 11px 22px; font-size: 16px; }
-  .hero > .carousel-toggle { right: 16px; bottom: 16px; }
-  .hero-media {
-    position: relative;
-    z-index: 0;
-    order: 2;
-    inset: auto;
-    width: 100%;
-    height: clamp(280px, 78vw, 400px);
+  .hero-actions .download { margin-top: 28px; }
+  .hero > .carousel-toggle { right: 24px; bottom: 40px; }
+  .scene-panel picture, .scene-photo-motion {
+    height: 80%;
+    transform-origin: 72% 30%;
   }
-  .hero-media img { object-position: 79% 44%; }
-  .scene-panel::after { background: var(--hero-top-scrim); }
-  #scene-fitness::after {
-    background: var(--confirmation-top-scrim);
+  .hero-media picture > img { object-position: 76% 10%; }
+  #scene-music picture { height: 74%; }
+  #scene-music img { object-position: 98% 10%; }
+  #scene-everyday img { object-position: 82% 10%; }
+  .scene-panel::after {
+    background: linear-gradient(180deg, #2027220a 20%, #2027220f 35%, #202722a6 59%, #202722f5 78%, var(--hero) 86%);
   }
+  #scene-music::after { background: linear-gradient(180deg, #2027220a 20%, #2027220f 35%, #202722a6 57%, var(--hero) 74%); }
   .showcase {
     grid-template-columns: 1fr;
     gap: 44px;
@@ -432,11 +491,6 @@ h2 {
     --ink: #f3f6fa;
     --muted: #b9c6d6;
     --blue: #7ab5ff;
-    --hero: #162a40;
-    --hero-scrim: linear-gradient(90deg, #162a40 0%, #162a40f5 27%, #162a40b3 45%, #162a4000 76%);
-    --hero-top-scrim: linear-gradient(#162a40 0%, #162a4000 38%);
-    --confirmation-scrim: linear-gradient(90deg, #162a40f2 0%, #162a40e6 25%, #162a4080 38%, #162a4000 52%);
-    --confirmation-top-scrim: linear-gradient(#162a40 0%, #162a4000 18%);
     --stage: #1b3047;
     --button-surface: #0f1c30ed;
     --button-hover: #15243a;
@@ -446,7 +500,6 @@ h2 {
     --tab-surface: #1c2b40;
     --tab-selected: #2b405c;
   }
-  .hero-media img { filter: brightness(.8) saturate(.9); }
   .download {
     --download-highlight: #ffffff0f;
     --download-depth: #07111f;
@@ -459,7 +512,7 @@ h2 {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   [data-tabs]::before, [data-tabs] button { transition: none !important; }
-  .scene-panel[data-zoom] picture { animation: none; transform: none; }
+  .scene-panel[data-zoom] picture, .scene-panel[data-zoom] .scene-photo-motion { animation: none; transform: none; }
   .download, .header-links a, .carousel-toggle { transition: none; }
   .download:hover { transform: none; }
 }
