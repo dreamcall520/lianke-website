@@ -337,6 +337,8 @@ if (photoMotion && screenMap && screenButton && calendarPreview) {
   const photo = photoMotion.querySelector('picture > img');
   const screenshot = screenButton.querySelector('img');
   let screenshotReady = false;
+  let photoReady = false;
+  photoMotion.dataset.photoLoading = '';
   // Inner screen corners measured on the original 1672 x 941 photograph.
   const corners = [[1043.3, 392.9], [1147.2, 395.1], [1159.7, 546.2], [1056.7, 546.2]];
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = corners;
@@ -361,10 +363,16 @@ if (photoMotion && screenMap && screenButton && calendarPreview) {
     screenMap.style.setProperty('--screen-scale', scale);
     screenMap.style.setProperty('--screen-x', `${(width - 1672 * scale) * x / 100}px`);
     screenMap.style.setProperty('--screen-y', `${(height - 941 * scale) * y / 100}px`);
-    screenMap.hidden = !screenshotReady;
+    screenMap.hidden = !(screenshotReady && photoReady);
   }
   new ResizeObserver(fitScreen).observe(photoMotion);
   fitScreen();
+  photo.decode().then(() => {
+    photoReady = true;
+    fitScreen();
+  }).catch(() => {}).finally(() => {
+    delete photoMotion.dataset.photoLoading;
+  });
   screenshot.decode().then(() => {
     screenshotReady = true;
     fitScreen();

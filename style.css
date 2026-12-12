@@ -117,6 +117,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 }
 .scene-panel[data-zoom] picture { animation: scenePush 8s linear both; }
 .scene-photo-motion { position: relative; width: 100%; height: 100%; transform-origin: 70% 50%; }
+.scene-photo-motion[data-photo-loading] { visibility: hidden; }
 .scene-panel .scene-photo-motion picture { height: 100%; animation: none; transform: none; }
 .scene-panel[data-zoom] .scene-photo-motion { animation: scenePush 8s linear both; }
 .hero-media[data-motion="paused"] .scene-panel picture,
