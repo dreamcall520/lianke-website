@@ -5,9 +5,12 @@ const motionEase = 'cubic-bezier(.22, 1, .36, 1)';
 const hero = document.querySelector('.hero');
 const heroCopy = hero?.querySelector('.hero-copy');
 const header = document.querySelector('.header');
-if (hero && heroCopy && header) {
+const features = document.querySelector('#features');
+const productLink = header?.querySelector('a[href="#features"]');
+if (hero && heroCopy && header && features && productLink) {
   let collapsed = false;
   let foldY = 0;
+  let featurePadding = 0;
   let scrollFrame = 0;
 
   function setFold(next) {
@@ -25,6 +28,14 @@ if (hero && heroCopy && header) {
     const hasCopyFocus = heroCopy.contains(document.activeElement);
     setFold(!reducedMotion.matches && !hasCopyFocus
       && distance > (collapsed ? threshold - 56 : threshold));
+    const surface = collapsed || distance >= hero.offsetHeight - header.offsetHeight
+      ? 'content' : 'hero';
+    if (header.dataset.surface !== surface) header.dataset.surface = surface;
+    const featureStart = hero.offsetTop + hero.offsetHeight - (collapsed ? foldY : 0)
+      + featurePadding;
+    const productActive = window.scrollY + header.offsetHeight + 48 >= featureStart;
+    if (productActive) productLink.setAttribute('aria-current', 'location');
+    else productLink.removeAttribute('aria-current');
   }
 
   function queueFold() {
@@ -34,6 +45,7 @@ if (hero && heroCopy && header) {
   function measureFold() {
     const mobile = window.innerWidth < 768;
     foldY = Math.min(hero.offsetHeight * (mobile ? .12 : .18), mobile ? 104 : 160);
+    featurePadding = parseFloat(getComputedStyle(features).paddingTop);
     const foldX = mobile ? 16 : Math.max(24, (hero.clientWidth - 1200) / 2);
     hero.style.setProperty('--hero-fold-x', `${foldX}px`);
     hero.style.setProperty('--hero-fold-y', `${foldY}px`);
@@ -41,22 +53,33 @@ if (hero && heroCopy && header) {
   }
 
   window.addEventListener('scroll', queueFold, { passive: true });
-  window.addEventListener('pageshow', queueFold);
+  window.addEventListener('pageshow', () => {
+    measureFold();
+    if (location.hash === '#features') {
+      requestAnimationFrame(() => scrollToFeatures(false));
+    }
+  });
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#features') scrollToFeatures(false);
+  });
   reducedMotion.addEventListener('change', queueFold);
   heroCopy.addEventListener('focusin', queueFold);
   heroCopy.addEventListener('focusout', queueFold);
   new ResizeObserver(measureFold).observe(hero);
   measureFold();
 
-  // Use the final folded position so a smooth anchor jump cannot overshoot it.
-  header.querySelector('a[href="#features"]')?.addEventListener('click', (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
+  // Align actual product content below the header, including the section padding.
+  function scrollToFeatures(smooth = true) {
     const shouldFold = !reducedMotion.matches;
     const top = hero.offsetTop + hero.offsetHeight - (shouldFold ? foldY : 0)
-      - header.offsetHeight - 24;
+      + featurePadding - header.offsetHeight - 24;
+    window.scrollTo({ top: Math.max(0, top), behavior: smooth && shouldFold ? 'smooth' : 'instant' });
+  }
+  productLink.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
     if (location.hash !== '#features') history.pushState(null, '', '#features');
-    window.scrollTo({ top: Math.max(0, top), behavior: shouldFold ? 'smooth' : 'instant' });
+    scrollToFeatures();
   });
 }
 
