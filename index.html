@@ -9,9 +9,9 @@
   <meta property="og:description" content="课程安排，一目了然。">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg?v=20261212-rounded" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="style.css?v=20261212-loading-v5">
-  <script src="home.js?v=20261212-loading-v5" defer></script>
-  <noscript><style>.scene-loading{display:none!important}.hero[data-scene-state] .hero-copy{visibility:visible;opacity:1}.header[data-scene-state]{color:#fff}</style></noscript>
+  <link rel="stylesheet" href="style.css?v=20261212-loading-v6">
+  <script src="home.js?v=20261212-loading-v6" defer></script>
+  <noscript><style>.scene-loading{display:none!important}</style></noscript>
   <title>练刻 · 训练日历</title>
 </head>
 <body>
@@ -31,19 +31,12 @@
     <main id="main">
       <section class="hero" aria-labelledby="hero-title" data-carousel="scene" data-scene-state="loading">
         <div class="hero-media" role="group" aria-roledescription="轮播图" aria-label="练刻使用场景" aria-live="off">
-          <div class="scene-loading">
-            <div class="scene-loading-content">
-            <img src="assets/icon.png" width="48" height="48" alt="" class="scene-loading-mark">
-            <span class="scene-loading-track" aria-hidden="true"></span>
-            <p class="scene-loading-status" role="status">正在加载画面</p>
-            <button class="scene-loading-retry" type="button" hidden>重新加载</button>
-            </div>
-          </div>
           <div id="scene-fitness" class="scene-panel" role="group" aria-roledescription="幻灯片" aria-label="健身场景，1 / 3">
             <div class="scene-photo-motion">
               <picture>
-              <source srcset="assets/scene-fitness-960.webp?v=20261212-film 960w, assets/scene-fitness.webp?v=20261212-film 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
-              <img src="assets/scene-fitness.webp?v=20261212-film" width="1672" height="941" alt="从侧后方看健身房里的教练与学员一起查看手机上的课程日历" fetchpriority="high">
+              <source media="(max-width: 767px)" srcset="assets/scene-fitness-960.jpg?v=20261212-loading-v6" type="image/jpeg">
+              <source srcset="assets/scene-fitness-960.jpg?v=20261212-loading-v6 960w, assets/scene-fitness.jpg?v=20261212-loading-v6 1672w" sizes="100vw" type="image/jpeg">
+              <img src="assets/scene-fitness.jpg?v=20261212-loading-v6" width="1672" height="941" alt="从侧后方看健身房里的教练与学员一起查看手机上的课程日历" fetchpriority="high">
               </picture>
               <div class="scene-screen-map" hidden>
                 <svg class="screen-mask-definitions" width="0" height="0" aria-hidden="true">
@@ -54,23 +47,30 @@
                   </defs>
                 </svg>
                 <button class="real-calendar-screen" type="button" aria-label="放大查看真实课程日历">
-                  <img src="assets/calendar-original.jpg?v=20261212-screen-fit" width="1206" height="2622" alt="" decoding="async">
+                  <img src="assets/calendar-original.jpg?v=20261212-screen-fit" width="1206" height="2622" alt="" loading="lazy" decoding="async" fetchpriority="low">
                 </button>
               </div>
             </div>
           </div>
           <div id="scene-music" class="scene-panel" role="group" aria-roledescription="幻灯片" aria-label="音乐场景，2 / 3" hidden>
             <picture>
-              <source srcset="assets/scene-music-960.webp?v=20261212-film 960w, assets/scene-music.webp?v=20261212-film 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
-              <img src="assets/scene-music.webp?v=20261212-film" width="1672" height="941" alt="一位女性在明亮的钢琴教室准备上课，合上的手机放在钢琴上" loading="lazy" decoding="async">
+              <source media="(max-width: 767px)" srcset="assets/scene-music-960.jpg?v=20261212-loading-v6" type="image/jpeg">
+              <source srcset="assets/scene-music-960.jpg?v=20261212-loading-v6 960w, assets/scene-music.jpg?v=20261212-loading-v6 1672w" sizes="100vw" type="image/jpeg">
+              <img src="assets/scene-music.jpg?v=20261212-loading-v6" width="1672" height="941" alt="一位女性在明亮的钢琴教室准备上课，合上的手机放在钢琴上" loading="lazy" decoding="async">
             </picture>
           </div>
           <div id="scene-everyday" class="scene-panel" role="group" aria-roledescription="幻灯片" aria-label="日常场景，3 / 3" hidden>
             <picture>
-              <source srcset="assets/scene-everyday-960.webp?v=20261212-portrait-v2 960w, assets/scene-everyday.webp?v=20261212-portrait-v2 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
-              <img src="assets/scene-everyday.webp?v=20261212-portrait-v2" width="1672" height="941" alt="一位男性在训练间隙查看手机上的当天课程" loading="lazy" decoding="async">
+              <source media="(max-width: 767px)" srcset="assets/scene-everyday-960.jpg?v=20261212-loading-v6" type="image/jpeg">
+              <source srcset="assets/scene-everyday-960.jpg?v=20261212-loading-v6 960w, assets/scene-everyday.jpg?v=20261212-loading-v6 1672w" sizes="100vw" type="image/jpeg">
+              <img src="assets/scene-everyday.jpg?v=20261212-loading-v6" width="1672" height="941" alt="一位男性在训练间隙查看手机上的当天课程" loading="lazy" decoding="async">
             </picture>
           </div>
+        </div>
+        <div class="scene-loading">
+          <span class="scene-loading-track" aria-hidden="true"></span>
+          <p class="scene-loading-status" role="status">图片加载中</p>
+          <button class="scene-loading-retry" type="button" hidden>重试图片</button>
         </div>
         <div class="hero-copy">
           <h1 id="hero-title">每一课，<br><span>从容开始。</span></h1>

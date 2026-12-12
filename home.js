@@ -8,17 +8,6 @@ const header = document.querySelector('.header');
 const features = document.querySelector('#features');
 const productLink = header?.querySelector('a[href="#features"]');
 
-function positionSceneLoading() {
-  if (!hero || hero.dataset.sceneState === 'ready') return;
-  const rect = hero.getBoundingClientRect();
-  const inset = hero.hasAttribute('data-collapsed')
-    ? parseFloat(hero.style.getPropertyValue('--hero-fold-y')) || 0 : 0;
-  const top = Math.min(rect.bottom - inset, Math.max(rect.top + inset, header.offsetHeight));
-  const bottom = Math.max(top, Math.min(rect.bottom - inset, window.innerHeight));
-  const offset = (top + bottom) / 2 - rect.top - rect.height / 2;
-  hero.style.setProperty('--scene-loading-offset', `${Math.max(0, offset)}px`);
-  hero.toggleAttribute('data-loading-compact', bottom - top < 170);
-}
 if (hero && heroCopy && header && features && productLink) {
   let collapsed = false;
   let foldY = 0;
@@ -48,7 +37,6 @@ if (hero && heroCopy && header && features && productLink) {
     const productActive = window.scrollY + header.offsetHeight + 48 >= featureStart;
     if (productActive) productLink.setAttribute('aria-current', 'location');
     else productLink.removeAttribute('aria-current');
-    positionSceneLoading();
   }
 
   function queueFold() {
@@ -211,13 +199,12 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
     clearTimeout(slowTimer);
     region.dataset.sceneState = state;
     header.dataset.sceneState = state;
-    positionSceneLoading();
     presentation.setAttribute('aria-busy', String(state === 'loading'));
     retryButton.hidden = state !== 'error';
-    loadingStatus.textContent = state === 'error' ? '画面暂未加载，请重试' : '正在加载画面';
+    loadingStatus.textContent = state === 'error' ? '图片暂未加载' : '图片加载中';
     if (state === 'loading') {
       slowTimer = setTimeout(() => {
-        loadingStatus.textContent = '画面加载较慢';
+        loadingStatus.textContent = '图片加载较慢';
         retryButton.hidden = false;
       }, 8000);
     }
@@ -234,10 +221,11 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
       updateAccessibility();
       setSceneState('ready');
       scheduleRotation();
-    } else if (failedPanels.size === panels.length) {
-      setSceneState('error');
+      window.setTimeout(warmRemaining, 600);
     } else if (failedPanels.has(activePanel)) {
-      panels.filter((panel) => !failedPanels.has(panel)).forEach(warmPanel);
+      setSceneState('error');
+      const fallback = panels.find((panel) => !failedPanels.has(panel));
+      if (fallback) warmPanel(fallback);
     }
   }
 
@@ -503,12 +491,34 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
       warmPanel(panel);
     });
   };
+  // Wait for the first photograph, then fetch one backup at a time. A slow
+  // image must not make every scene compete for the same mobile connection.
+  let warmingRemaining = false;
+  async function warmRemaining() {
+    if (warmingRemaining || navigator.connection?.saveData || reducedMotion.matches) return;
+    warmingRemaining = true;
+    const attempt = sceneAttempt;
+    try {
+      for (const panel of panels) {
+        if (attempt !== sceneAttempt) break;
+        if (panel === activePanel || readyPanels.has(panel) || failedPanels.has(panel)) continue;
+        panel.querySelector('img').fetchPriority = 'low';
+        await warmPanel(panel);
+      }
+    } finally {
+      warmingRemaining = false;
+    }
+  }
+  // A request may succeed after our timeout, including a product screenshot.
+  // Its late load event must restore readiness and restart the carousel.
+  panels.forEach((panel) => {
+    panel.querySelector('img')?.addEventListener('load', () => warmPanel(panel));
+  });
   // The initial image must also be ready before its first countdown begins.
   if (isScene) {
     setSceneState('loading');
     panels.forEach((panel) => {
       const image = panel.querySelector('img');
-      image?.addEventListener('load', () => warmPanel(panel));
       image?.addEventListener('error', () => {
         readyPanels.delete(panel);
         failedPanels.add(panel);
@@ -530,29 +540,25 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
       latestSelection++;
       transitionVersion++;
       clearRotationTimer();
-      readyPanels.clear();
-      failedPanels.clear();
       warmingPanels.clear();
       firstSceneShown = false;
       pendingSelection = null;
       setSceneState('loading');
       settleLayers();
       const version = `${Date.now()}-${sceneAttempt}`;
-      panels.forEach((panel) => panel.querySelectorAll('img').forEach((image) => reloadImage(image, version)));
+      // Keep successful backups; retry only the photograph the visitor needs.
+      readyPanels.delete(activePanel);
+      failedPanels.delete(activePanel);
+      reloadImage(activePanel.querySelector('img'), version);
       warmPanel(activePanel);
+      restoreFirstScene();
     });
+    warmPanel(activePanel);
   }
-  warmPanel(activePanel);
-  if (isScene) {
-    const scheduleWarm = () => {
-      if ('requestIdleCallback' in window) window.requestIdleCallback(warmAll, { timeout: 1200 });
-      else window.setTimeout(warmAll, 250);
-    };
-    if (document.readyState === 'complete') scheduleWarm();
-    else window.addEventListener('load', scheduleWarm, { once: true });
-  } else {
+  if (!isScene) {
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
+      warmPanel(activePanel);
       warmAll();
       observer.disconnect();
     }, { rootMargin: '200px' });
@@ -637,6 +643,7 @@ if (photoMotion && screenMap && screenButton && calendarPreview) {
       if (version !== photoVersion) return;
       photoReady = true;
       fitScreen();
+      if (!screenshotReady) prepareScreenshot();
     }).catch(() => {
       if (version !== photoVersion) return;
       photoReady = false;
@@ -670,7 +677,6 @@ if (photoMotion && screenMap && screenButton && calendarPreview) {
   photo.addEventListener('error', () => { photoVersion++; photoReady = false; fitScreen(); });
   screenshot.addEventListener('error', () => { screenshotVersion++; screenshotReady = false; fitScreen(); });
   preparePhoto();
-  prepareScreenshot();
 
   const notifyPreview = () => document.dispatchEvent(new Event('calendarpreviewchange'));
   screenButton.addEventListener('click', () => {
