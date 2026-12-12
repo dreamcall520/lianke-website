@@ -24,6 +24,11 @@
   color: var(--ink);
 }
 
+/* Safari extends the page canvas color into its reserved side controls. */
+:root:has(.hero[data-scene-state="ready"]):not(:has(.header[data-surface="content"])) {
+  background-color: var(--hero);
+}
+
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body, h1, h2, p, figure { margin: 0; }
@@ -38,7 +43,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   width: min(calc(100% - 112px), 1280px);
   margin-inline: auto;
 }
-.site-shell { position: relative; min-height: 100svh; overflow: clip; }
+.site-shell { position: relative; min-height: 100svh; overflow: clip; background: var(--page); }
 .skip {
   position: fixed;
   top: 12px;
