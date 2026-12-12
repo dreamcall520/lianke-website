@@ -7,6 +7,8 @@
   --hero: #eaf3fc;
   --hero-scrim: linear-gradient(90deg, #eaf3fc 0%, #eaf3fcf2 27%, #eaf3fca6 43%, #eaf3fc00 64%);
   --hero-top-scrim: linear-gradient(#eaf3fc 0%, #eaf3fc00 34%);
+  --confirmation-scrim: linear-gradient(90deg, #eaf3fcf0 0%, #eaf3fcd9 25%, #eaf3fc80 38%, #eaf3fc00 52%);
+  --confirmation-top-scrim: linear-gradient(#eaf3fc 0%, #eaf3fc00 18%);
   --stage: #e9f2fc;
   --button-surface: #fcfcfded;
   --button-hover: #fcfcfd;
@@ -104,6 +106,9 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   position: absolute;
   inset: 0;
   background: var(--hero-scrim);
+}
+.hero-media:has(#scene-everyday:not([hidden]))::after {
+  background: var(--confirmation-scrim);
 }
 .hero-copy {
   position: relative;
@@ -353,6 +358,9 @@ h2 {
   }
   .hero-media img { object-position: 79% 44%; }
   .hero-media::after { background: var(--hero-top-scrim); }
+  .hero-media:has(#scene-everyday:not([hidden]))::after {
+    background: var(--confirmation-top-scrim);
+  }
   .course-peek {
     display: none;
   }
@@ -385,6 +393,8 @@ h2 {
     --hero: #162a40;
     --hero-scrim: linear-gradient(90deg, #162a40 0%, #162a40f5 27%, #162a40b3 45%, #162a4000 76%);
     --hero-top-scrim: linear-gradient(#162a40 0%, #162a4000 38%);
+    --confirmation-scrim: linear-gradient(90deg, #162a40f2 0%, #162a40e6 25%, #162a4080 38%, #162a4000 52%);
+    --confirmation-top-scrim: linear-gradient(#162a40 0%, #162a4000 18%);
     --stage: #1b3047;
     --button-surface: #0f1c30ed;
     --button-hover: #15243a;
