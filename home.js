@@ -1,6 +1,65 @@
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const motionEase = 'cubic-bezier(.22, 1, .36, 1)';
 
+// Keep normal page scrolling; fold only the visual frame after leaving the hero.
+const hero = document.querySelector('.hero');
+const heroCopy = hero?.querySelector('.hero-copy');
+const header = document.querySelector('.header');
+if (hero && heroCopy && header) {
+  let collapsed = false;
+  let foldY = 0;
+  let scrollFrame = 0;
+
+  function setFold(next) {
+    if (next === collapsed) return;
+    collapsed = next;
+    hero.toggleAttribute('data-collapsed', next);
+    heroCopy.inert = next;
+    heroCopy.setAttribute('aria-hidden', String(next));
+  }
+
+  function syncFold() {
+    scrollFrame = 0;
+    const distance = window.scrollY - hero.offsetTop;
+    const threshold = Math.min(200, hero.offsetHeight * .25);
+    const hasCopyFocus = heroCopy.contains(document.activeElement);
+    setFold(!reducedMotion.matches && !hasCopyFocus
+      && distance > (collapsed ? threshold - 56 : threshold));
+  }
+
+  function queueFold() {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(syncFold);
+  }
+
+  function measureFold() {
+    const mobile = window.innerWidth < 768;
+    foldY = Math.min(hero.offsetHeight * (mobile ? .12 : .18), mobile ? 104 : 160);
+    const foldX = mobile ? 16 : Math.max(24, (hero.clientWidth - 1200) / 2);
+    hero.style.setProperty('--hero-fold-x', `${foldX}px`);
+    hero.style.setProperty('--hero-fold-y', `${foldY}px`);
+    queueFold();
+  }
+
+  window.addEventListener('scroll', queueFold, { passive: true });
+  window.addEventListener('pageshow', queueFold);
+  reducedMotion.addEventListener('change', queueFold);
+  heroCopy.addEventListener('focusin', queueFold);
+  heroCopy.addEventListener('focusout', queueFold);
+  new ResizeObserver(measureFold).observe(hero);
+  measureFold();
+
+  // Use the final folded position so a smooth anchor jump cannot overshoot it.
+  header.querySelector('a[href="#features"]')?.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const shouldFold = !reducedMotion.matches;
+    const top = hero.offsetTop + hero.offsetHeight - (shouldFold ? foldY : 0)
+      - header.offsetHeight - 24;
+    if (location.hash !== '#features') history.pushState(null, '', '#features');
+    window.scrollTo({ top: Math.max(0, top), behavior: shouldFold ? 'smooth' : 'instant' });
+  });
+}
+
 async function preparePanel(panel) {
   const image = panel.querySelector('img');
   if (!image) return;
@@ -349,16 +408,20 @@ if (photoMotion && screenMap && screenButton && calendarPreview) {
   const h = (dx1 * dy3 - dx3 * dy1) / denominator;
   const a = x1 - x0 + g * x1, b = x3 - x0 + h * x3;
   const d = y1 - y0 + g * y1, e = y3 - y0 + h * y3;
-  screenButton.style.transform = `matrix3d(${[
-    a / 736, d / 736, 0, g / 736,
-    b / 1100, e / 1100, 0, h / 1100,
-    0, 0, 1, 0, x0, y0, 0, 1,
-  ].join(',')})`;
-
   function fitScreen() {
     const width = photoMotion.clientWidth, height = photoMotion.clientHeight;
     if (!width || !height) return;
     const scale = Math.max(width / 1672, height / 941);
+    // Paint the full-resolution screenshot near its final display size before
+    // applying perspective. Large 3D downscales undersample fine Chinese text.
+    const frameWidth = Math.ceil(120 * scale);
+    const frameHeight = frameWidth * 1100 / 736;
+    screenButton.style.setProperty('--screen-render-scale', frameWidth / 736);
+    screenButton.style.transform = `matrix3d(${[
+      a / frameWidth, d / frameWidth, 0, g / frameWidth,
+      b / frameHeight, e / frameHeight, 0, h / frameHeight,
+      0, 0, 1, 0, x0, y0, 0, 1,
+    ].join(',')})`;
     const [x, y] = getComputedStyle(photo).objectPosition.split(' ').map(parseFloat);
     screenMap.style.setProperty('--screen-scale', scale);
     screenMap.style.setProperty('--screen-x', `${(width - 1672 * scale) * x / 100}px`);
