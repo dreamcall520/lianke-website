@@ -31,7 +31,7 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
   let rotationTimer = null;
   let inView = false;
   let userPaused = reducedMotion.matches;
-  let pointerWithin = window.matchMedia('(hover: hover)').matches && region.matches(':hover');
+  let focusFromPointer = false;
   let keyboardFocusWithin = region.contains(document.activeElement)
     && document.activeElement.matches(':focus-visible');
 
@@ -72,7 +72,7 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
 
   function environmentAllowsRotation() {
     return Boolean(toggle) && !userPaused && inView && !document.hidden
-      && !pointerWithin && !keyboardFocusWithin;
+      && !keyboardFocusWithin;
   }
 
   function scheduleRotation() {
@@ -88,12 +88,6 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
       const nextTab = tabs[(tabs.indexOf(activeTab) + 1) % tabs.length];
       selectTab(nextTab, 'auto');
     }, interval);
-  }
-
-  function pauseByUser() {
-    userPaused = true;
-    updateToggle();
-    scheduleRotation();
   }
 
   function settleLayers() {
@@ -217,23 +211,16 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
   visibilityObserver.observe(region);
   document.addEventListener('visibilitychange', scheduleRotation);
 
-  region.addEventListener('pointerenter', (event) => {
-    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
-    pointerWithin = true;
-    scheduleRotation();
-  }, { passive: true });
-  region.addEventListener('pointerleave', (event) => {
-    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
-    pointerWithin = false;
-    scheduleRotation();
-  }, { passive: true });
+  // A pointer-created focus must not keep the carousel paused after a tap.
+  // Listen outside the region too, so Tab can enter after earlier mouse use.
+  document.addEventListener('keydown', () => { focusFromPointer = false; }, { capture: true });
   region.addEventListener('focusin', (event) => {
-    keyboardFocusWithin = event.target.matches(':focus-visible');
+    keyboardFocusWithin = !focusFromPointer && event.target.matches(':focus-visible');
     scheduleRotation();
   });
   region.addEventListener('focusout', () => {
     queueMicrotask(() => {
-      keyboardFocusWithin = region.contains(document.activeElement)
+      keyboardFocusWithin = !focusFromPointer && region.contains(document.activeElement)
         && document.activeElement.matches(':focus-visible');
       scheduleRotation();
     });
@@ -245,6 +232,7 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
     }
   });
   region.addEventListener('pointerdown', () => {
+    focusFromPointer = true;
     keyboardFocusWithin = false;
     scheduleRotation();
   }, { passive: true });
@@ -293,8 +281,11 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
   tabs.forEach((tab, index) => {
     tab.addEventListener('pointerenter', () => warmPanel(panels[index]), { passive: true });
     tab.addEventListener('focus', () => warmPanel(panels[index]));
-    tab.addEventListener('click', () => {
-      pauseByUser();
+    tab.addEventListener('click', (event) => {
+      if (event.detail > 0) {
+        focusFromPointer = true;
+        keyboardFocusWithin = false;
+      }
       selectTab(tab);
     });
     tab.addEventListener('keydown', (event) => {
@@ -307,7 +298,6 @@ for (const tabList of document.querySelectorAll('[data-tabs]')) {
       const targetIndex = targetIndices[event.key];
       if (targetIndex === undefined) return;
       event.preventDefault();
-      pauseByUser();
       const nextTab = tabs[targetIndex];
       selectTab(nextTab);
       nextTab.focus({ preventScroll: true });
