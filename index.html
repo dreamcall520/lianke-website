@@ -10,8 +10,8 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg?v=20261212-rounded" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="style.css?v=20261212-loading-v6">
-  <script src="home.js?v=20261212-loading-v6" defer></script>
-  <noscript><style>.scene-loading{display:none!important}</style></noscript>
+  <script src="home.js?v=20261212-mobile-v7" defer></script>
+  <noscript><style>.scene-loading{display:none!important}#scene-fitness{visibility:visible!important}.hero{color:#fff!important}</style></noscript>
   <title>练刻 · 训练日历</title>
 </head>
 <body>
@@ -34,7 +34,9 @@
           <div id="scene-fitness" class="scene-panel" role="group" aria-roledescription="幻灯片" aria-label="健身场景，1 / 3">
             <div class="scene-photo-motion">
               <picture>
+              <source media="(max-width: 767px)" srcset="assets/scene-fitness-960-fast.webp?v=20261212-mobile-v7" type="image/webp">
               <source media="(max-width: 767px)" srcset="assets/scene-fitness-960.jpg?v=20261212-loading-v6" type="image/jpeg">
+              <source srcset="assets/scene-fitness-960-fast.webp?v=20261212-mobile-v7 960w, assets/scene-fitness-fast.webp?v=20261212-mobile-v7 1672w" sizes="100vw" type="image/webp">
               <source srcset="assets/scene-fitness-960.jpg?v=20261212-loading-v6 960w, assets/scene-fitness.jpg?v=20261212-loading-v6 1672w" sizes="100vw" type="image/jpeg">
               <img src="assets/scene-fitness.jpg?v=20261212-loading-v6" width="1672" height="941" alt="从侧后方看健身房里的教练与学员一起查看手机上的课程日历" fetchpriority="high">
               </picture>
@@ -54,14 +56,18 @@
           </div>
           <div id="scene-music" class="scene-panel" role="group" aria-roledescription="幻灯片" aria-label="音乐场景，2 / 3" hidden>
             <picture>
+              <source media="(max-width: 767px)" srcset="assets/scene-music-960-fast.webp?v=20261212-mobile-v7" type="image/webp">
               <source media="(max-width: 767px)" srcset="assets/scene-music-960.jpg?v=20261212-loading-v6" type="image/jpeg">
+              <source srcset="assets/scene-music-960-fast.webp?v=20261212-mobile-v7 960w, assets/scene-music-fast.webp?v=20261212-mobile-v7 1672w" sizes="100vw" type="image/webp">
               <source srcset="assets/scene-music-960.jpg?v=20261212-loading-v6 960w, assets/scene-music.jpg?v=20261212-loading-v6 1672w" sizes="100vw" type="image/jpeg">
               <img src="assets/scene-music.jpg?v=20261212-loading-v6" width="1672" height="941" alt="一位女性在明亮的钢琴教室准备上课，合上的手机放在钢琴上" loading="lazy" decoding="async">
             </picture>
           </div>
           <div id="scene-everyday" class="scene-panel" role="group" aria-roledescription="幻灯片" aria-label="日常场景，3 / 3" hidden>
             <picture>
+              <source media="(max-width: 767px)" srcset="assets/scene-everyday-960-fast.webp?v=20261212-mobile-v7" type="image/webp">
               <source media="(max-width: 767px)" srcset="assets/scene-everyday-960.jpg?v=20261212-loading-v6" type="image/jpeg">
+              <source srcset="assets/scene-everyday-960-fast.webp?v=20261212-mobile-v7 960w, assets/scene-everyday-fast.webp?v=20261212-mobile-v7 1672w" sizes="100vw" type="image/webp">
               <source srcset="assets/scene-everyday-960.jpg?v=20261212-loading-v6 960w, assets/scene-everyday.jpg?v=20261212-loading-v6 1672w" sizes="100vw" type="image/jpeg">
               <img src="assets/scene-everyday.jpg?v=20261212-loading-v6" width="1672" height="941" alt="一位男性在训练间隙查看手机上的当天课程" loading="lazy" decoding="async">
             </picture>
@@ -86,6 +92,61 @@
         </div>
       </section>
 
+      <script>
+        // Display the first photograph even if the carousel script is slow or unavailable.
+        (() => {
+          const region = document.querySelector('.hero');
+          const image = region.querySelector('#scene-fitness picture > img');
+          const header = document.querySelector('.header');
+          const media = region.querySelector('.hero-media');
+          const status = region.querySelector('.scene-loading-status');
+          const retry = region.querySelector('.scene-loading-retry');
+          let slowTimer;
+          const setState = (state) => {
+            clearTimeout(slowTimer);
+            region.dataset.sceneState = header.dataset.sceneState = state;
+            media.setAttribute('aria-busy', String(state === 'loading'));
+            retry.hidden = state !== 'error';
+            status.textContent = state === 'error' ? '图片暂未加载' : '图片加载中';
+            if (state === 'loading') slowTimer = setTimeout(() => {
+              status.textContent = '图片加载较慢';
+              retry.hidden = false;
+            }, 8000);
+          };
+          const loaded = () => {
+            if (image.complete && image.naturalWidth > 0) setState('ready');
+          };
+          const failed = () => setState('error');
+          const retryImage = () => {
+            setState('loading');
+            const version = Date.now();
+            const freshURL = (value) => {
+              const url = new URL(value, document.baseURI);
+              url.searchParams.set('retry', version);
+              return url.href;
+            };
+            image.closest('picture').querySelectorAll('source[srcset]').forEach((source) => {
+              source.srcset = source.srcset.split(',').map((candidate) => {
+                const [url, width] = candidate.trim().split(/\s+/);
+                return freshURL(url) + (width ? ' ' + width : '');
+              }).join(', ');
+            });
+            image.src = freshURL(image.getAttribute('src'));
+          };
+          image.addEventListener('load', loaded);
+          image.addEventListener('error', failed);
+          retry.addEventListener('click', retryImage);
+          region.addEventListener('scenecontrollerready', () => {
+            clearTimeout(slowTimer);
+            image.removeEventListener('load', loaded);
+            image.removeEventListener('error', failed);
+            retry.removeEventListener('click', retryImage);
+          }, { once: true });
+          setState('loading');
+          if (image.complete) image.naturalWidth > 0 ? loaded() : failed();
+        })();
+      </script>
+
       <section class="showcase wrap" id="features" aria-labelledby="features-title" data-carousel="product">
         <div class="feature-copy">
           <h2 id="features-title">安排有序，<br>心里有数。</h2>
@@ -101,13 +162,13 @@
           <div class="phone">
             <div class="phone-screen">
               <div id="panel-today" class="screen-panel" role="tabpanel" aria-labelledby="tab-today" tabindex="0">
-                <img src="assets/today.jpg?v=20261212" width="736" height="1600" alt="练刻今日页面，展示下一节课、当天课表与课程完成状态" loading="lazy" decoding="async">
+                <img src="assets/today.jpg?v=20261212" width="736" height="1600" alt="练刻今日页面，展示下一节课、当天课表与课程完成状态" loading="lazy" decoding="async" fetchpriority="low">
               </div>
               <div id="panel-calendar" class="screen-panel" role="tabpanel" aria-labelledby="tab-calendar" tabindex="0" hidden>
-                <img src="assets/calendar.jpg?v=20261212" width="736" height="1600" alt="练刻日历页面，按时间轴查看课程安排" loading="lazy" decoding="async">
+                <img src="assets/calendar.jpg?v=20261212" width="736" height="1600" alt="练刻日历页面，按时间轴查看课程安排" loading="lazy" decoding="async" fetchpriority="low">
               </div>
               <div id="panel-members" class="screen-panel" role="tabpanel" aria-labelledby="tab-members" tabindex="0" hidden>
-                <img src="assets/members.jpg" width="736" height="1600" alt="练刻学员页面，展示学员的剩余课时和下次上课时间" loading="lazy" decoding="async">
+                <img src="assets/members.jpg" width="736" height="1600" alt="练刻学员页面，展示学员的剩余课时和下次上课时间" loading="lazy" decoding="async" fetchpriority="low">
               </div>
             </div>
           </div>

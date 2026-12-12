@@ -516,7 +516,9 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
   });
   // The initial image must also be ready before its first countdown begins.
   if (isScene) {
-    setSceneState('loading');
+    // The small inline loader can already have displayed the first photograph.
+    // Taking over the carousel must not hide that usable image again.
+    if (region.dataset.sceneState !== 'ready') setSceneState('loading');
     panels.forEach((panel) => {
       const image = panel.querySelector('img');
       image?.addEventListener('error', () => {
@@ -553,6 +555,7 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
       warmPanel(activePanel);
       restoreFirstScene();
     });
+    region.dispatchEvent(new Event('scenecontrollerready'));
     warmPanel(activePanel);
   }
   if (!isScene) {
