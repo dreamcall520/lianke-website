@@ -3,56 +3,66 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="练刻是为私教打造的 iPhone 训练日历。安排课程、查看学员剩余课时，记录每堂课的训练内容。">
-  <meta property="og:title" content="练刻 · 训练日历">
-  <meta property="og:description" content="为私教打造的 iPhone 训练日历。">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="练刻，为私教准备的 iPhone 训练日历。安排课程、管理学员和课时，记录每一堂课。">
+  <meta property="og:title" content="练刻 · 每一课，从容开始">
+  <meta property="og:description" content="为私教准备的一本训练日历。">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/icon.png" type="image/png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261212-home">
+  <script src="home.js?v=20261212-home" defer></script>
   <title>练刻 · 训练日历</title>
 </head>
 <body>
   <a class="skip" href="#main">跳到正文</a>
-  <header class="header">
-    <div class="wrap header-inner">
-      <a class="brand" href="./"><img src="assets/icon.png" width="34" height="34" alt="">练刻</a>
-      <nav aria-label="主导航">
-        <a href="#features">功能介绍</a>
-        <a href="https://dreamcall520.github.io/lianke-support/support/">支持</a>
+  <div class="site-shell">
+    <header class="header wrap">
+      <a class="brand" href="./" aria-label="练刻首页">
+        <img src="assets/icon.png" width="34" height="34" alt="">
+        <span>练刻</span>
+      </a>
+      <a class="support-link" href="https://dreamcall520.github.io/lianke-support/support/">支持与反馈</a>
+    </header>
+
+    <main class="home wrap" id="main">
+      <div class="intro">
+        <h1>每一课，<br><span>从容开始。</span></h1>
+        <p class="lead">为私教准备的一本训练日历。</p>
+        <a class="download" href="https://apps.apple.com/us/app/id6843949368">
+          美区 App Store 下载 <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <section class="showcase" id="features" aria-label="练刻 App 界面预览">
+        <div class="product-stage">
+          <div class="phone">
+            <div class="phone-screen">
+              <div id="panel-today" class="screen-panel" role="tabpanel" aria-label="今日安排" tabindex="0">
+                <img src="assets/today.jpg?v=20261212" width="736" height="1600" alt="练刻今日页面，展示下一节课、当天课表与课程完成状态" fetchpriority="high">
+              </div>
+              <div id="panel-calendar" class="screen-panel" role="tabpanel" aria-label="排课日历" tabindex="0" hidden>
+                <img src="assets/calendar.jpg?v=20261212" width="736" height="1600" alt="练刻日历页面，按时间轴查看课程安排">
+              </div>
+              <div id="panel-members" class="screen-panel" role="tabpanel" aria-label="学员课时" tabindex="0" hidden>
+                <img src="assets/members.jpg" width="736" height="1600" alt="练刻学员页面，展示学员的剩余课时和下次上课时间">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="preview-tabs" role="tablist" aria-label="切换 App 页面预览" hidden>
+          <button id="tab-today" type="button" role="tab" aria-controls="panel-today" aria-selected="true" tabindex="0">今日</button>
+          <button id="tab-calendar" type="button" role="tab" aria-controls="panel-calendar" aria-selected="false" tabindex="-1">日历</button>
+          <button id="tab-members" type="button" role="tab" aria-controls="panel-members" aria-selected="false" tabindex="-1">学员</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer wrap">
+      <nav aria-label="法律信息">
+        <a href="https://dreamcall520.github.io/lianke-support/privacy/">隐私政策</a>
+        <a href="https://dreamcall520.github.io/lianke-support/terms/">使用条款</a>
       </nav>
-    </div>
-  </header>
-  <main id="main">
-    <section class="hero" aria-labelledby="title">
-      <div class="copy wrap">
-        <h1 id="title"><strong>练刻</strong><span>把课安排好</span></h1>
-        <p class="lead">为私教打造的 iPhone 训练日历。</p>
-        <a class="download" href="https://apps.apple.com/us/app/id6843949368">App Store 下载 <span aria-hidden="true">↗</span></a>
-        <p class="availability">中国大陆 App Store 暂未开放</p>
-      </div>
-    </section>
-    <section class="features wrap" id="features" aria-labelledby="features-title">
-      <div class="feature-copy">
-        <h2 id="features-title">教练的日常，都在练刻。</h2>
-        <dl>
-          <div><dt>课程排期</dt><dd>切换日、周、月视图，固定时段可循环排课。</dd></div>
-          <div><dt>学员管理</dt><dd>随时查看学员余课和上课历史。</dd></div>
-          <div><dt>训练记录</dt><dd>记下训练重点，确认结课后再扣课时。</dd></div>
-        </dl>
-      </div>
-      <figure class="product">
-        <img src="assets/today.jpg" width="460" height="1000" loading="lazy" alt="练刻今日页，显示下一节课和当天课表">
-        <img src="assets/calendar.jpg" width="460" height="1000" loading="lazy" alt="练刻日历页，按日期查看上课安排">
-      </figure>
-    </section>
-  </main>
-  <footer class="wrap footer">
-    <span>练刻 · 训练日历</span>
-    <nav aria-label="法律与支持">
-      <a href="https://dreamcall520.github.io/lianke-support/privacy/">隐私政策</a>
-      <a href="https://dreamcall520.github.io/lianke-support/terms/">使用条款</a>
-      <a href="https://dreamcall520.github.io/lianke-support/support/">支持与反馈</a>
-    </nav>
-  </footer>
+    </footer>
+  </div>
 </body>
 </html>
