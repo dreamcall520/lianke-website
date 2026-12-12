@@ -4,7 +4,10 @@
   --ink: #1c2940;
   --muted: #5c6a80;
   --blue: #1670e8;
-  --button: #1670e8;
+  --button-surface: #fcfcfdc7;
+  --button-hover: #fcfcfd;
+  --button-edge: #ffffffa6;
+  --button-glow: #ffffffa1;
   --line: #264d7b14;
   --tab-surface: #ffffffb8;
   --tab-selected: #fff;
@@ -95,27 +98,65 @@ h1 span { color: var(--blue); }
   letter-spacing: .015em;
 }
 .download {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 20px;
-  min-height: 56px;
+  gap: 15px;
+  min-width: 260px;
   margin-top: 32px;
-  padding: 0 26px;
-  border: 1px solid #ffffff38;
-  border-radius: 30px;
-  background: var(--button);
-  color: white;
-  font-size: 17px;
-  font-weight: 550;
-  box-shadow: 0 10px 24px #1670e824, inset 0 1px #ffffff20;
-  transition: transform .18s, box-shadow .18s;
+  padding: 19px 34px;
+  border: 1px solid var(--button-edge);
+  border-radius: 50px;
+  background: var(--button-surface);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 9px 30px #2c355111, inset 0 1px 0 var(--button-glow);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  transition: transform .2s;
 }
 .download:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 28px #1670e838;
+  transform: translateY(-3px);
+  background: var(--button-hover);
 }
-.arrow { font-size: 20px; font-weight: 400; }
+.download .apple-logo { display: block; flex: none; }
+
+@property --download-glint {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+  .download::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    padding: 2px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(
+      from var(--download-glint),
+      transparent 0deg 222deg,
+      rgba(51, 224, 226, .1) 238deg,
+      #3fdbec 251deg, #8fa7ff 261deg, #ef93de 272deg, #ffd18b 281deg,
+      rgba(72, 220, 255, .45) 291deg,
+      transparent 308deg 360deg
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .download::before { animation: downloadGlint 6s linear infinite; }
+  .download:active { transform: scale(1.045); transition-duration: 120ms; }
+}
+@keyframes downloadGlint { to { --download-glint: 1turn; } }
 
 .showcase {
   min-width: 0;
@@ -226,7 +267,7 @@ h1 span { color: var(--blue); }
   .intro { padding: 0; text-align: center; }
   h1 { font-size: clamp(40px, 10.6vw, 62px); }
   .lead { margin-top: 18px; font-size: 16px; }
-  .download { margin-top: 23px; min-height: 52px; font-size: 16px; }
+  .download { margin-top: 23px; min-width: 230px; padding: 17px 28px; font-size: 16px; }
   .showcase { gap: 23px; }
   .preview-tabs { order: -1; }
   .phone { width: 248px; max-width: 81%; border-radius: 36px; padding: 6px; }
@@ -241,7 +282,10 @@ h1 span { color: var(--blue); }
     --ink: #f3f5fa;
     --muted: #b0bdcf;
     --blue: #70aeff;
-    --button: #246ed0;
+    --button-surface: #0f1c30cc;
+    --button-hover: #15243a;
+    --button-edge: #ffffff30;
+    --button-glow: #ffffff14;
     --line: #b7caff16;
     --tab-surface: #1c2b40;
     --tab-selected: #2b405c;
@@ -255,4 +299,11 @@ h1 span { color: var(--blue); }
 @media (prefers-reduced-motion: reduce) {
   .download { transition: none; }
   .download:hover { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .download {
+    background: var(--button-hover);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
