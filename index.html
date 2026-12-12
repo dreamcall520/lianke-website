@@ -9,8 +9,8 @@
   <meta property="og:description" content="课程安排，一目了然。">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg?v=20261212-rounded" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="style.css?v=20261212-button">
-  <script src="home.js?v=20261212-home" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261212-life">
+  <script src="home.js?v=20261212-life" defer></script>
   <title>练刻 · 训练日历</title>
 </head>
 <body>
@@ -21,41 +21,77 @@
         <img src="assets/icon.png" width="34" height="34" alt="">
         <span>练刻</span>
       </a>
-      <a class="support-link" href="https://dreamcall520.github.io/lianke-support/support/">支持与反馈</a>
+      <nav class="header-links" aria-label="主导航">
+        <a href="#features">产品预览</a>
+        <a href="https://dreamcall520.github.io/lianke-support/support/">支持与反馈</a>
+      </nav>
     </header>
 
-    <main class="home wrap" id="main">
-      <div class="intro">
-        <h1>每一课，<br><span>从容开始。</span></h1>
-        <p class="lead">课程安排，一目了然。</p>
-        <a class="download" href="https://apps.apple.com/us/app/id6843949368">
-          <svg class="apple-logo" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false">
-            <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/>
-          </svg>
-          <span>美区 App Store 下载</span>
-        </a>
-      </div>
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-media">
+          <div id="scene-fitness" class="scene-panel" role="tabpanel" aria-labelledby="scene-tab-fitness">
+            <picture>
+              <source srcset="assets/scene-fitness-960.webp 960w, assets/scene-fitness.webp 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
+              <img src="assets/scene-fitness.webp" width="1672" height="941" alt="一位男性在明亮的健身空间查看手机" fetchpriority="high">
+            </picture>
+          </div>
+          <div id="scene-music" class="scene-panel" role="tabpanel" aria-labelledby="scene-tab-music" hidden>
+            <picture>
+              <source srcset="assets/scene-music-960.webp 960w, assets/scene-music.webp 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
+              <img src="assets/scene-music.webp" width="1672" height="941" alt="一位女性在明亮的钢琴教室准备上课，合上的手机放在钢琴上" loading="lazy" decoding="async">
+            </picture>
+          </div>
+          <div id="scene-everyday" class="scene-panel" role="tabpanel" aria-labelledby="scene-tab-everyday" hidden>
+            <picture>
+              <source srcset="assets/scene-everyday-960.webp 960w, assets/scene-everyday.webp 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
+              <img src="assets/scene-everyday.webp" width="1672" height="941" alt="一位男性在桌边整理课程记录，合上的手机放在手边" loading="lazy" decoding="async">
+            </picture>
+          </div>
+        </div>
+        <div class="hero-copy">
+          <h1 id="hero-title">每一课，<br><span>从容开始。</span></h1>
+          <p class="lead">课程安排，一目了然。</p>
+          <a class="download" href="https://apps.apple.com/us/app/id6843949368">
+            <svg class="apple-logo" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false">
+              <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/>
+            </svg>
+            <span>美区 App Store 下载</span>
+          </a>
+          <div class="scene-tabs" role="tablist" aria-label="切换使用场景" data-tabs="scene" hidden>
+            <button id="scene-tab-fitness" type="button" role="tab" aria-controls="scene-fitness" aria-selected="true" tabindex="0" data-scene="fitness">健身</button>
+            <button id="scene-tab-music" type="button" role="tab" aria-controls="scene-music" aria-selected="false" tabindex="-1" data-scene="music">音乐</button>
+            <button id="scene-tab-everyday" type="button" role="tab" aria-controls="scene-everyday" aria-selected="false" tabindex="-1" data-scene="everyday">日常</button>
+          </div>
+        </div>
+        <figure class="course-peek">
+          <img src="assets/today.jpg?v=20261212" width="736" height="1600" alt="练刻的下一节课卡片，可查看课程时间、学员和剩余课时">
+        </figure>
+      </section>
 
-      <section class="showcase" id="features" aria-label="练刻 App 界面预览">
+      <section class="showcase wrap" id="features" aria-labelledby="features-title">
+        <div class="feature-copy">
+          <h2 id="features-title">安排有序，<br>心里有数。</h2>
+          <div class="preview-tabs" role="tablist" aria-label="切换 App 页面预览" data-tabs="product" hidden>
+            <button id="tab-today" type="button" role="tab" aria-controls="panel-today" aria-selected="true" tabindex="0">今日</button>
+            <button id="tab-calendar" type="button" role="tab" aria-controls="panel-calendar" aria-selected="false" tabindex="-1">日历</button>
+            <button id="tab-members" type="button" role="tab" aria-controls="panel-members" aria-selected="false" tabindex="-1">学员</button>
+          </div>
+        </div>
         <div class="product-stage">
           <div class="phone">
             <div class="phone-screen">
-              <div id="panel-today" class="screen-panel" role="tabpanel" aria-label="今日安排" tabindex="0">
-                <img src="assets/today.jpg?v=20261212" width="736" height="1600" alt="练刻今日页面，展示下一节课、当天课表与课程完成状态" fetchpriority="high">
+              <div id="panel-today" class="screen-panel" role="tabpanel" aria-labelledby="tab-today" tabindex="0">
+                <img src="assets/today.jpg?v=20261212" width="736" height="1600" alt="练刻今日页面，展示下一节课、当天课表与课程完成状态" loading="lazy" decoding="async">
               </div>
-              <div id="panel-calendar" class="screen-panel" role="tabpanel" aria-label="排课日历" tabindex="0" hidden>
-                <img src="assets/calendar.jpg?v=20261212" width="736" height="1600" alt="练刻日历页面，按时间轴查看课程安排">
+              <div id="panel-calendar" class="screen-panel" role="tabpanel" aria-labelledby="tab-calendar" tabindex="0" hidden>
+                <img src="assets/calendar.jpg?v=20261212" width="736" height="1600" alt="练刻日历页面，按时间轴查看课程安排" loading="lazy" decoding="async">
               </div>
-              <div id="panel-members" class="screen-panel" role="tabpanel" aria-label="学员课时" tabindex="0" hidden>
-                <img src="assets/members.jpg" width="736" height="1600" alt="练刻学员页面，展示学员的剩余课时和下次上课时间">
+              <div id="panel-members" class="screen-panel" role="tabpanel" aria-labelledby="tab-members" tabindex="0" hidden>
+                <img src="assets/members.jpg" width="736" height="1600" alt="练刻学员页面，展示学员的剩余课时和下次上课时间" loading="lazy" decoding="async">
               </div>
             </div>
           </div>
-        </div>
-        <div class="preview-tabs" role="tablist" aria-label="切换 App 页面预览" hidden>
-          <button id="tab-today" type="button" role="tab" aria-controls="panel-today" aria-selected="true" tabindex="0">今日</button>
-          <button id="tab-calendar" type="button" role="tab" aria-controls="panel-calendar" aria-selected="false" tabindex="-1">日历</button>
-          <button id="tab-members" type="button" role="tab" aria-controls="panel-members" aria-selected="false" tabindex="-1">学员</button>
         </div>
       </section>
     </main>
