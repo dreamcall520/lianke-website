@@ -7,6 +7,18 @@ const heroCopy = hero?.querySelector('.hero-copy');
 const header = document.querySelector('.header');
 const features = document.querySelector('#features');
 const productLink = header?.querySelector('a[href="#features"]');
+
+function positionSceneLoading() {
+  if (!hero || hero.dataset.sceneState === 'ready') return;
+  const rect = hero.getBoundingClientRect();
+  const inset = hero.hasAttribute('data-collapsed')
+    ? parseFloat(hero.style.getPropertyValue('--hero-fold-y')) || 0 : 0;
+  const top = Math.min(rect.bottom - inset, Math.max(rect.top + inset, header.offsetHeight));
+  const bottom = Math.max(top, Math.min(rect.bottom - inset, window.innerHeight));
+  const offset = (top + bottom) / 2 - rect.top - rect.height / 2;
+  hero.style.setProperty('--scene-loading-offset', `${Math.max(0, offset)}px`);
+  hero.toggleAttribute('data-loading-compact', bottom - top < 170);
+}
 if (hero && heroCopy && header && features && productLink) {
   let collapsed = false;
   let foldY = 0;
@@ -36,6 +48,7 @@ if (hero && heroCopy && header && features && productLink) {
     const productActive = window.scrollY + header.offsetHeight + 48 >= featureStart;
     if (productActive) productLink.setAttribute('aria-current', 'location');
     else productLink.removeAttribute('aria-current');
+    positionSceneLoading();
   }
 
   function queueFold() {
@@ -83,15 +96,84 @@ if (hero && heroCopy && header && features && productLink) {
   });
 }
 
-async function preparePanel(panel) {
-  const image = panel.querySelector('img');
-  if (!image) return;
+const imageReadiness = new WeakMap();
+
+function prepareImage(image) {
+  const previous = imageReadiness.get(image);
+  if (previous?.state === 'pending') return previous.promise;
+  if (previous?.state === 'ready' && previous.source === (image.currentSrc || image.src)
+    && image.complete && image.naturalWidth > 0) return previous.promise;
+  imageReadiness.delete(image);
   image.loading = 'eager';
-  try {
-    await image.decode();
-  } catch (error) {
-    if (!image.complete || !image.naturalWidth) throw error;
+  let cancel;
+  let job;
+  const promise = new Promise((resolve, reject) => {
+    let settled = false;
+    let decoding = false;
+    let decodeTimer;
+    const usable = () => image.complete && image.naturalWidth > 0;
+    const finish = (error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(loadTimer);
+      clearTimeout(decodeTimer);
+      image.removeEventListener('load', loaded);
+      image.removeEventListener('error', failed);
+      job.state = error ? 'failed' : 'ready';
+      job.source = image.currentSrc || image.src;
+      if (error) reject(error);
+      else resolve();
+    };
+    const failed = () => finish(new Error('Image unavailable'));
+    const loaded = () => {
+      if (settled || decoding) return;
+      if (!usable()) return failed();
+      decoding = true;
+      // Some browsers reject or delay decode() even after a usable load event.
+      decodeTimer = setTimeout(() => { if (usable()) finish(); }, 1200);
+      Promise.resolve().then(() => image.decode?.()).then(() => {
+        if (usable()) finish();
+        else failed();
+      }).catch(() => { if (usable()) finish(); else failed(); });
+    };
+    const loadTimer = setTimeout(() => {
+      if (usable()) finish();
+      else finish(new Error('Image load timed out'));
+    }, 15000);
+    cancel = () => finish(new DOMException('Image request replaced', 'AbortError'));
+    image.addEventListener('load', loaded);
+    image.addEventListener('error', failed);
+    if (image.complete) queueMicrotask(loaded);
+  });
+  job = { promise, cancel, state: 'pending', source: image.currentSrc || image.src };
+  imageReadiness.set(image, job);
+  promise.catch(() => {
+    if (imageReadiness.get(image) === job) imageReadiness.delete(image);
+  });
+  return promise;
+}
+
+function reloadImage(image, version) {
+  imageReadiness.get(image)?.cancel();
+  imageReadiness.delete(image);
+  const freshURL = (value) => {
+    const url = new URL(value, document.baseURI);
+    url.searchParams.set('retry', version);
+    return url.href;
+  };
+  for (const source of image.closest('picture')?.querySelectorAll('source[srcset]') || []) {
+    source.srcset = source.srcset.split(',').map((candidate) => {
+      const [url, descriptor] = candidate.trim().split(/\s+/);
+      return `${freshURL(url)}${descriptor ? ` ${descriptor}` : ''}`;
+    }).join(', ');
   }
+  image.src = freshURL(image.getAttribute('src'));
+  image.dispatchEvent(new Event('imagerequestchange'));
+}
+
+function preparePanel(panel) {
+  const image = panel.querySelector('img');
+  return image ? prepareImage(image) : Promise.resolve();
 }
 
 for (const region of document.querySelectorAll('[data-carousel]')) {
@@ -103,6 +185,13 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
   const toggle = region.querySelector(`[data-carousel-toggle="${region.dataset.carousel}"]`);
   const interval = isScene ? 6000 : 5000;
   const readyPanels = new Set();
+  const failedPanels = new Set();
+  const warmingPanels = new Map();
+  const loadingStatus = region.querySelector('.scene-loading-status');
+  const retryButton = region.querySelector('.scene-loading-retry');
+  let sceneAttempt = 0;
+  let firstSceneShown = false;
+  let slowTimer;
   let activePanel = panels.find((panel) => !panel.hidden) || panels[0];
   let layers = [activePanel];
   let animations = [];
@@ -116,6 +205,41 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
   let focusFromPointer = false;
   let keyboardFocusWithin = region.contains(document.activeElement)
     && document.activeElement.matches(':focus-visible');
+
+  function setSceneState(state) {
+    if (!isScene) return;
+    clearTimeout(slowTimer);
+    region.dataset.sceneState = state;
+    header.dataset.sceneState = state;
+    positionSceneLoading();
+    presentation.setAttribute('aria-busy', String(state === 'loading'));
+    retryButton.hidden = state !== 'error';
+    loadingStatus.textContent = state === 'error' ? '画面暂未加载，请重试' : '正在加载画面';
+    if (state === 'loading') {
+      slowTimer = setTimeout(() => {
+        loadingStatus.textContent = '画面加载较慢';
+        retryButton.hidden = false;
+      }, 8000);
+    }
+  }
+
+  function restoreFirstScene() {
+    if (!isScene || firstSceneShown) return;
+    const candidate = readyPanels.has(activePanel) ? activePanel
+      : failedPanels.has(activePanel) ? panels.find((panel) => readyPanels.has(panel)) : null;
+    if (candidate) {
+      firstSceneShown = true;
+      activePanel = candidate;
+      settleLayers();
+      updateAccessibility();
+      setSceneState('ready');
+      scheduleRotation();
+    } else if (failedPanels.size === panels.length) {
+      setSceneState('error');
+    } else if (failedPanels.has(activePanel)) {
+      panels.filter((panel) => !failedPanels.has(panel)).forEach(warmPanel);
+    }
+  }
 
   function updateIndicator() {
     if (!tabList) return;
@@ -185,8 +309,9 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
     rotationTimer = window.setTimeout(() => {
       rotationTimer = null;
       if (!environmentAllowsRotation() || transitioning || pendingSelection) return;
-      const nextPanel = panels[(panels.indexOf(activePanel) + 1) % panels.length];
-      selectPanel(nextPanel, 'auto');
+      const nextPanel = panels.map((_, offset) => panels[(panels.indexOf(activePanel) + offset + 1) % panels.length])
+        .find((panel) => panel !== activePanel && !failedPanels.has(panel));
+      if (nextPanel) selectPanel(nextPanel, 'auto');
     }, interval);
   }
 
@@ -227,6 +352,7 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
       await preparePanel(selectedPanel);
     } catch {
       if (selection === latestSelection) {
+        failedPanels.add(selectedPanel);
         pendingSelection = null;
         presentation.removeAttribute('aria-busy');
         scheduleRotation();
@@ -237,6 +363,7 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
     pendingSelection = null;
     presentation.removeAttribute('aria-busy');
     readyPanels.add(selectedPanel);
+    failedPanels.delete(selectedPanel);
     if (source === 'auto' && !environmentAllowsRotation()) {
       scheduleRotation();
       return;
@@ -349,13 +476,25 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
     });
   }
 
-  const warmPanel = (panel) => {
-    preparePanel(panel).then(() => {
-      const wasReady = readyPanels.has(panel);
+  async function warmPanel(panel) {
+    if (warmingPanels.has(panel)) return;
+    const attempt = sceneAttempt;
+    warmingPanels.set(panel, attempt);
+    try {
+      await preparePanel(panel);
+      if (attempt !== sceneAttempt) return;
       readyPanels.add(panel);
-      if (!wasReady && panel === activePanel) scheduleRotation();
-    }).catch(() => {});
-  };
+      failedPanels.delete(panel);
+      restoreFirstScene();
+      if (rotationTimer === null) scheduleRotation();
+    } catch {
+      if (attempt !== sceneAttempt) return;
+      failedPanels.add(panel);
+      restoreFirstScene();
+    } finally {
+      if (warmingPanels.get(panel) === attempt) warmingPanels.delete(panel);
+    }
+  }
   const warmAll = () => {
     if (navigator.connection?.saveData) return;
     panels.forEach((panel) => {
@@ -365,6 +504,44 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
     });
   };
   // The initial image must also be ready before its first countdown begins.
+  if (isScene) {
+    setSceneState('loading');
+    panels.forEach((panel) => {
+      const image = panel.querySelector('img');
+      image?.addEventListener('load', () => warmPanel(panel));
+      image?.addEventListener('error', () => {
+        readyPanels.delete(panel);
+        failedPanels.add(panel);
+        if (panel === activePanel) {
+          firstSceneShown = false;
+          setSceneState('loading');
+          restoreFirstScene();
+        }
+      });
+    });
+    window.addEventListener('pageshow', () => {
+      panels.filter((panel) => {
+        const image = panel.querySelector('img');
+        return image?.complete && image.naturalWidth > 0;
+      }).forEach(warmPanel);
+    });
+    retryButton.addEventListener('click', () => {
+      sceneAttempt++;
+      latestSelection++;
+      transitionVersion++;
+      clearRotationTimer();
+      readyPanels.clear();
+      failedPanels.clear();
+      warmingPanels.clear();
+      firstSceneShown = false;
+      pendingSelection = null;
+      setSceneState('loading');
+      settleLayers();
+      const version = `${Date.now()}-${sceneAttempt}`;
+      panels.forEach((panel) => panel.querySelectorAll('img').forEach((image) => reloadImage(image, version)));
+      warmPanel(activePanel);
+    });
+  }
   warmPanel(activePanel);
   if (isScene) {
     const scheduleWarm = () => {
@@ -420,7 +597,6 @@ if (photoMotion && screenMap && screenButton && calendarPreview) {
   const screenshot = screenButton.querySelector('img');
   let screenshotReady = false;
   let photoReady = false;
-  photoMotion.dataset.photoLoading = '';
   // Inner screen corners measured on the original 1672 x 941 photograph.
   const corners = [[1043.3, 392.9], [1147.2, 395.1], [1159.7, 546.2], [1056.7, 546.2]];
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = corners;
@@ -453,16 +629,48 @@ if (photoMotion && screenMap && screenButton && calendarPreview) {
   }
   new ResizeObserver(fitScreen).observe(photoMotion);
   fitScreen();
-  photo.decode().then(() => {
-    photoReady = true;
+  let photoVersion = 0;
+  let screenshotVersion = 0;
+  const preparePhoto = () => {
+    const version = ++photoVersion;
+    prepareImage(photo).then(() => {
+      if (version !== photoVersion) return;
+      photoReady = true;
+      fitScreen();
+    }).catch(() => {
+      if (version !== photoVersion) return;
+      photoReady = false;
+      fitScreen();
+    });
+  };
+  const prepareScreenshot = () => {
+    const version = ++screenshotVersion;
+    prepareImage(screenshot).then(() => {
+      if (version !== screenshotVersion) return;
+      screenshotReady = true;
+      fitScreen();
+    }).catch(() => {
+      if (version !== screenshotVersion) return;
+      screenshotReady = false;
+      fitScreen();
+    });
+  };
+  photo.addEventListener('load', preparePhoto);
+  screenshot.addEventListener('load', prepareScreenshot);
+  photo.addEventListener('imagerequestchange', () => {
+    photoReady = false;
     fitScreen();
-  }).catch(() => {}).finally(() => {
-    delete photoMotion.dataset.photoLoading;
+    preparePhoto();
   });
-  screenshot.decode().then(() => {
-    screenshotReady = true;
+  screenshot.addEventListener('imagerequestchange', () => {
+    screenshotReady = false;
     fitScreen();
-  }).catch(() => {});
+    prepareScreenshot();
+  });
+  photo.addEventListener('error', () => { photoVersion++; photoReady = false; fitScreen(); });
+  screenshot.addEventListener('error', () => { screenshotVersion++; screenshotReady = false; fitScreen(); });
+  preparePhoto();
+  prepareScreenshot();
 
   const notifyPreview = () => document.dispatchEvent(new Event('calendarpreviewchange'));
   screenButton.addEventListener('click', () => {

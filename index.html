@@ -9,14 +9,15 @@
   <meta property="og:description" content="课程安排，一目了然。">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg?v=20261212-rounded" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="style.css?v=20261212-nav-seam-v3">
-  <script src="home.js?v=20261212-nav-refine-v2" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261212-loading-v5">
+  <script src="home.js?v=20261212-loading-v5" defer></script>
+  <noscript><style>.scene-loading{display:none!important}.hero[data-scene-state] .hero-copy{visibility:visible;opacity:1}.header[data-scene-state]{color:#fff}</style></noscript>
   <title>练刻 · 训练日历</title>
 </head>
 <body>
   <a class="skip" href="#main">跳到正文</a>
   <div class="site-shell">
-    <header class="header wrap">
+    <header class="header wrap" data-scene-state="loading">
       <a class="brand" href="./" aria-label="练刻首页">
         <img src="assets/icon.png" width="34" height="34" alt="">
         <span>练刻</span>
@@ -28,8 +29,16 @@
     </header>
 
     <main id="main">
-      <section class="hero" aria-labelledby="hero-title" data-carousel="scene">
+      <section class="hero" aria-labelledby="hero-title" data-carousel="scene" data-scene-state="loading">
         <div class="hero-media" role="group" aria-roledescription="轮播图" aria-label="练刻使用场景" aria-live="off">
+          <div class="scene-loading">
+            <div class="scene-loading-content">
+            <img src="assets/icon.png" width="48" height="48" alt="" class="scene-loading-mark">
+            <span class="scene-loading-track" aria-hidden="true"></span>
+            <p class="scene-loading-status" role="status">正在加载画面</p>
+            <button class="scene-loading-retry" type="button" hidden>重新加载</button>
+            </div>
+          </div>
           <div id="scene-fitness" class="scene-panel" role="group" aria-roledescription="幻灯片" aria-label="健身场景，1 / 3">
             <div class="scene-photo-motion">
               <picture>
