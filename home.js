@@ -338,7 +338,7 @@ if (photoMotion && screenMap && screenButton && calendarPreview) {
   const screenshot = screenButton.querySelector('img');
   let screenshotReady = false;
   // Inner screen corners measured on the original 1672 x 941 photograph.
-  const corners = [[1046, 397], [1140, 398], [1155, 545], [1058, 547]];
+  const corners = [[1043.3, 392.9], [1147.2, 395.1], [1159.7, 546.2], [1056.7, 546.2]];
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = corners;
   const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
   const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;

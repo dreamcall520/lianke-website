@@ -9,8 +9,8 @@
   <meta property="og:description" content="课程安排，一目了然。">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg?v=20261212-rounded" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="style.css?v=20261212-line-screen-v2">
-  <script src="home.js?v=20261212-real-screen-v2" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261212-realism-v3">
+  <script src="home.js?v=20261212-realism-v3" defer></script>
   <title>练刻 · 训练日历</title>
 </head>
 <body>
@@ -37,8 +37,15 @@
               <img src="assets/scene-fitness.webp?v=20261212-film" width="1672" height="941" alt="从侧后方看健身房里的教练与学员一起查看手机上的课程日历" fetchpriority="high">
               </picture>
               <div class="scene-screen-map" hidden>
+                <svg class="screen-mask-definitions" width="0" height="0" aria-hidden="true">
+                  <defs>
+                    <clipPath id="screen-around-finger" clipPathUnits="userSpaceOnUse">
+                      <path clip-rule="evenodd" d="M0 0H1672V941H0Z M1184 477C1175 480 1164 485 1155.4 489.6C1151.6 491 1148.1 493 1146.4 495.4C1144.9 497.2 1145.6 500.6 1148 503.2C1150 505.4 1153 506.6 1156.5 506.9L1184 508Z"/>
+                    </clipPath>
+                  </defs>
+                </svg>
                 <button class="real-calendar-screen" type="button" aria-label="放大查看真实课程日历">
-                  <img src="assets/calendar.jpg?v=20261212" width="736" height="1600" alt="" decoding="async">
+                  <img src="assets/calendar-original.jpg?v=20261212-screen-fit" width="1206" height="2622" alt="" decoding="async">
                 </button>
               </div>
             </div>
@@ -51,8 +58,8 @@
           </div>
           <div id="scene-everyday" class="scene-panel" role="group" aria-roledescription="幻灯片" aria-label="日常场景，3 / 3" hidden>
             <picture>
-              <source srcset="assets/scene-everyday-960.webp?v=20261212-portrait 960w, assets/scene-everyday.webp?v=20261212-portrait 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
-              <img src="assets/scene-everyday.webp?v=20261212-portrait" width="1672" height="941" alt="一位男性在训练间隙查看手机上的当天课程" loading="lazy" decoding="async">
+              <source srcset="assets/scene-everyday-960.webp?v=20261212-portrait-v2 960w, assets/scene-everyday.webp?v=20261212-portrait-v2 1672w" sizes="(max-width: 767px) 170vw, 100vw" type="image/webp">
+              <img src="assets/scene-everyday.webp?v=20261212-portrait-v2" width="1672" height="941" alt="一位男性在训练间隙查看手机上的当天课程" loading="lazy" decoding="async">
             </picture>
           </div>
         </div>
@@ -107,7 +114,7 @@
         <strong id="calendar-preview-title">课程日历</strong>
         <button type="button" data-close-preview>关闭</button>
       </div>
-      <img src="assets/calendar.jpg?v=20261212" width="736" height="1600" alt="练刻真实课程日历完整截图" loading="lazy">
+      <img src="assets/calendar-original.jpg?v=20261212-screen-fit" width="1206" height="2622" alt="练刻真实课程日历完整截图" loading="lazy">
     </dialog>
 
   </div>
