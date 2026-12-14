@@ -95,6 +95,11 @@ if (hero && heroCopy && header && features && productLink) {
     const shouldFold = !reducedMotion.matches;
     const top = hero.offsetTop + hero.offsetHeight - (shouldFold ? foldY : 0)
       + featurePadding - header.offsetHeight - 24;
+    // A direct fragment jump can pan the visual viewport separately on Duo.
+    if (!smooth && document.documentElement.hasAttribute('data-side-controls')
+      && window.visualViewport?.scale === 1 && visualViewport.offsetTop > 0) {
+      hero.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
     window.scrollTo({ top: Math.max(0, top), behavior: smooth && shouldFold ? 'smooth' : 'instant' });
   }
   productLink.addEventListener('click', (event) => {
@@ -190,6 +195,7 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
   const tabList = region.querySelector('[data-tabs]');
   const tabs = tabList ? Array.from(tabList.querySelectorAll('[role="tab"]')) : [];
   const panels = Array.from(region.querySelectorAll(isScene ? '.scene-panel' : '.screen-panel'));
+  const videos = region.querySelectorAll('.screen-panel video');
   const presentation = tabList || region.querySelector('.hero-media');
   const toggle = region.querySelector(`[data-carousel-toggle="${region.dataset.carousel}"]`);
   const interval = isScene ? 6000 : 5000;
@@ -289,15 +295,38 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
     presentation.removeAttribute('aria-busy');
   }
 
-  function environmentAllowsRotation() {
-    return panels.length > 1 && (Boolean(toggle) || !reducedMotion.matches)
-      && !userPaused && inView && !document.hidden
-      && !document.querySelector('.calendar-preview[open]')
-      && !keyboardFocusWithin;
+  function carouselVisible() {
+    return inView && !document.hidden && !document.querySelector('.calendar-preview[open]');
   }
 
-  function updateSceneMotion() {
-    if (!isScene) return;
+  function environmentAllowsRotation() {
+    return panels.length > 1 && (Boolean(toggle) || !reducedMotion.matches)
+      && !userPaused && carouselVisible() && !keyboardFocusWithin;
+  }
+
+  // The screenshot stays underneath until the active recording actually plays.
+  videos.forEach((video) => {
+    video.addEventListener('playing', () => { video.dataset.playing = ''; });
+    video.addEventListener('error', () => { delete video.dataset.playing; });
+  });
+
+  function updateMotion() {
+    if (!isScene) {
+      const connection = navigator.connection;
+      const canPlay = carouselVisible() && readyPanels.has(activePanel) && !reducedMotion.matches
+        && !connection?.saveData && !['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
+      videos.forEach((video) => {
+        if (!canPlay || !activePanel.contains(video)) {
+          if (!video.paused) video.pause();
+          if (!canPlay) delete video.dataset.playing;
+        } else if (video.paused && !video.error) {
+          video.muted = true;
+          if (!video.hasAttribute('src')) video.src = video.dataset.src;
+          video.play().catch(() => { if (video.paused) delete video.dataset.playing; });
+        }
+      });
+      return;
+    }
     const playing = !reducedMotion.matches && environmentAllowsRotation()
       && readyPanels.has(activePanel);
     presentation.dataset.motion = playing ? 'running' : 'paused';
@@ -309,7 +338,7 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
 
   function scheduleRotation() {
     clearRotationTimer();
-    updateSceneMotion();
+    updateMotion();
     if (!environmentAllowsRotation()) {
       cancelPendingAutomaticSelection();
       return;
@@ -389,7 +418,7 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
     }
     updateAccessibility();
     updateIndicator();
-    updateSceneMotion();
+    updateMotion();
 
     if (reducedMotion.matches || typeof selectedPanel.animate !== 'function') {
       settleLayers();
@@ -420,7 +449,7 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
 
   updateAccessibility();
   updateToggle();
-  updateSceneMotion();
+  updateMotion();
   if (tabList) {
     tabList.hidden = false;
     updateIndicator();
@@ -439,15 +468,14 @@ for (const region of document.querySelectorAll('[data-carousel]')) {
     scheduleRotation();
   });
 
-  const visibilityObserver = new IntersectionObserver((entries) => {
-    const entry = entries.find((item) => item.target === region);
-    if (!entry) return;
+  const visibilityObserver = new IntersectionObserver(([entry]) => {
     const nextInView = entry.isIntersecting && entry.intersectionRatio >= .2;
     if (inView === nextInView) return;
     inView = nextInView;
     scheduleRotation();
   }, { threshold: [0, .2] });
-  visibilityObserver.observe(region);
+  visibilityObserver.observe(isScene ? region : region.querySelector('.phone'));
+  if (videos.length) navigator.connection?.addEventListener?.('change', updateMotion);
   document.addEventListener('visibilitychange', scheduleRotation);
   document.addEventListener('calendarpreviewchange', scheduleRotation);
 

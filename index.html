@@ -9,8 +9,8 @@
   <meta property="og:description" content="课程安排，一目了然。">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg?v=20261212-rounded" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="style.css?v=20261212-duo-v9">
-  <script src="home.js?v=20261212-duo-v9" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261214-weather">
+  <script src="home.js?v=20261214-weather" defer></script>
   <noscript><style>.scene-loading{display:none!important}#scene-fitness{visibility:visible!important}.hero{color:#fff!important}</style></noscript>
   <title>练刻 · 课程日历</title>
 </head>
@@ -49,7 +49,7 @@
                   </defs>
                 </svg>
                 <button class="real-calendar-screen" type="button" aria-label="放大查看真实课程日历">
-                  <img src="assets/calendar-original.jpg?v=20261212-screen-fit" width="1206" height="2622" alt="" loading="lazy" decoding="async" fetchpriority="low">
+                  <img src="assets/calendar.webp" width="1320" height="2868" alt="" loading="lazy" decoding="async" fetchpriority="low">
                 </button>
               </div>
             </div>
@@ -152,7 +152,8 @@
           <h2 id="features-title">安排有序，<br>心里有数。</h2>
           <div class="controls preview-controls">
             <div class="preview-tabs" role="tablist" aria-label="切换 App 页面预览" data-tabs="product" hidden>
-              <button id="tab-today" type="button" role="tab" aria-controls="panel-today" aria-selected="true" tabindex="0">今日</button>
+              <button id="tab-today" type="button" role="tab" aria-controls="panel-today" aria-selected="true" tabindex="0">雨天首页</button>
+              <button id="tab-snow" type="button" role="tab" aria-controls="panel-snow" aria-selected="false" tabindex="-1">雪天首页</button>
               <button id="tab-calendar" type="button" role="tab" aria-controls="panel-calendar" aria-selected="false" tabindex="-1">日历</button>
               <button id="tab-members" type="button" role="tab" aria-controls="panel-members" aria-selected="false" tabindex="-1">学员</button>
             </div>
@@ -162,13 +163,18 @@
           <div class="phone">
             <div class="phone-screen">
               <div id="panel-today" class="screen-panel" role="tabpanel" aria-labelledby="tab-today" tabindex="0">
-                <img src="assets/today.jpg?v=20261212" width="736" height="1600" alt="练刻今日页面，展示下一节课、当天课表与课程完成状态" loading="lazy" decoding="async" fetchpriority="low">
+                <img src="assets/today-rain.webp" width="828" height="1799" alt="练刻雨天首页，雨滴落在课表上，显示上课倒计时和待确认课程" loading="lazy" decoding="async" fetchpriority="low">
+                <video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" data-src="assets/today-rain.mp4"></video>
+              </div>
+              <div id="panel-snow" class="screen-panel" role="tabpanel" aria-labelledby="tab-snow" tabindex="0" hidden>
+                <img src="assets/today-snow.webp" width="828" height="1799" alt="练刻雪天首页，雪花飘落，课程卡片上沿有一层积雪" loading="lazy" decoding="async" fetchpriority="low">
+                <video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" data-src="assets/today-snow.mp4#t=3"></video>
               </div>
               <div id="panel-calendar" class="screen-panel" role="tabpanel" aria-labelledby="tab-calendar" tabindex="0" hidden>
-                <img src="assets/calendar.jpg?v=20261212" width="736" height="1600" alt="练刻日历页面，按时间轴查看课程安排" loading="lazy" decoding="async" fetchpriority="low">
+                <img src="assets/calendar.webp" width="1320" height="2868" alt="练刻课程日历，按时间轴查看课程安排和上课状态" loading="lazy" decoding="async" fetchpriority="low">
               </div>
               <div id="panel-members" class="screen-panel" role="tabpanel" aria-labelledby="tab-members" tabindex="0" hidden>
-                <img src="assets/members.jpg" width="736" height="1600" alt="练刻学员页面，展示学员的剩余课时和下次上课时间" loading="lazy" decoding="async" fetchpriority="low">
+                <img src="assets/members.webp" width="828" height="1799" alt="练刻学员页面，展示学员的剩余课时和下次上课时间" loading="lazy" decoding="async" fetchpriority="low">
               </div>
             </div>
           </div>
@@ -181,7 +187,7 @@
         <strong id="calendar-preview-title">课程日历</strong>
         <button type="button" data-close-preview>关闭</button>
       </div>
-      <img src="assets/calendar-original.jpg?v=20261212-screen-fit" width="1206" height="2622" alt="练刻真实课程日历完整截图" loading="lazy">
+      <img src="assets/calendar.webp" width="1320" height="2868" alt="练刻真实课程日历完整截图" loading="lazy">
     </dialog>
 
   </div>
