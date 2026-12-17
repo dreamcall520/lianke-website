@@ -626,9 +626,27 @@ h2 {
   .phone { width: 292px; max-width: 91%; border-radius: 39px; padding: 6px; }
   .phone-screen { border-radius: 32px; }
 }
+/* Leave room for the voice results at the bottom of the phone. */
+@media (max-width: 767px) and (max-height: 939px) {
+  .showcase { gap: 18px; }
+  /* Allow the taller layout viewport on Duo to reach the same tab position. */
+  html[data-side-controls] .showcase { padding-bottom: calc(84px + var(--side-controls-width)); }
+  .feature-copy h2 { font-size: min(7.8vw, 32px); }
+  .feature-copy h2 br { display: none; }
+  .preview-controls { margin-top: 16px; }
+  .phone { width: clamp(220px, calc((100svh - 216px) * .46), 292px); }
+}
+@media (max-width: 767px) and (max-height: 690px) {
+  .showcase { gap: 12px; }
+  .feature-copy h2 { font-size: min(7.8vw, 26px); }
+  .preview-controls { margin-top: 10px; }
+  .phone { width: clamp(178px, calc((100svh - 200px) * .46), 220px); border-radius: 30px; }
+  .phone-screen { border-radius: 23px; }
+}
 @media (max-width: 359px) {
   .header-links a:first-child { display: none; }
   .hero-copy { padding-inline: 24px; }
+  .preview-tabs button { min-width: 58px; padding-inline: 10px; }
 }
 @media (prefers-color-scheme: dark) {
   :root {

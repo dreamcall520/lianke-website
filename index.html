@@ -9,7 +9,7 @@
   <meta property="og:description" content="课程安排，一目了然。">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg?v=20261212-rounded" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="style.css?v=20261214-rain">
+  <link rel="stylesheet" href="style.css?v=20261217-voice">
   <script src="home.js?v=20261214-weather" defer></script>
   <noscript><style>.scene-loading{display:none!important}#scene-fitness{visibility:visible!important}.hero{color:#fff!important}</style></noscript>
   <title>练刻 · 课程日历</title>
@@ -153,6 +153,7 @@
           <div class="controls preview-controls">
             <div class="preview-tabs" role="tablist" aria-label="切换 App 页面预览" data-tabs="product" hidden>
               <button id="tab-today" type="button" role="tab" aria-controls="panel-today" aria-selected="true" tabindex="0">首页</button>
+              <button id="tab-voice" type="button" role="tab" aria-controls="panel-voice" aria-selected="false" tabindex="-1">语音排课</button>
               <button id="tab-calendar" type="button" role="tab" aria-controls="panel-calendar" aria-selected="false" tabindex="-1">日历</button>
               <button id="tab-members" type="button" role="tab" aria-controls="panel-members" aria-selected="false" tabindex="-1">学员</button>
             </div>
@@ -164,6 +165,9 @@
               <div id="panel-today" class="screen-panel" role="tabpanel" aria-labelledby="tab-today" tabindex="0">
                 <img src="assets/today-rain.webp" width="828" height="1799" alt="练刻雨天首页，雨滴落在课表上，显示上课倒计时和待确认课程" loading="lazy" decoding="async" fetchpriority="low">
                 <video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" data-src="assets/today-rain.mp4"></video>
+              </div>
+              <div id="panel-voice" class="screen-panel" role="tabpanel" aria-labelledby="tab-voice" tabindex="0" hidden>
+                <img src="assets/voice-schedule.webp" width="828" height="1800" alt="练刻语音排课，可逐项核对和修改识别出的学员、日期、时间、课程和时长，再填入排课表单" loading="lazy" decoding="async" fetchpriority="low">
               </div>
               <div id="panel-calendar" class="screen-panel" role="tabpanel" aria-labelledby="tab-calendar" tabindex="0" hidden>
                 <img src="assets/calendar.webp" width="1320" height="2868" alt="练刻课程日历，按时间轴查看课程安排和上课状态" loading="lazy" decoding="async" fetchpriority="low">
